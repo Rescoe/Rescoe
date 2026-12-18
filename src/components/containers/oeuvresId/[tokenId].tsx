@@ -677,7 +677,7 @@ const handleCopy = () => {
                   overflow="hidden"
                   borderRadius="lg"
                   transition="transform 0.2s ease, box-shadow 0.2s ease"
-                  _hover={{ transform: "scale(1.05)" }}
+                  _hover={{ }}
                 >
                   <Image
                     src={nft.image}
@@ -740,7 +740,7 @@ const handleCopy = () => {
                   overflow="hidden"
                   borderRadius="lg"
                   transition="transform 0.2s ease, box-shadow 0.2s ease"
-                  _hover={{ transform: "scale(1.05)" }}
+                  _hover={{ }}
                 >
                   <Image
                     src={nft.image}

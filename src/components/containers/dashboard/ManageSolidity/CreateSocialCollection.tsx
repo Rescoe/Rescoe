@@ -280,7 +280,7 @@ const CreateSocialCollection: React.FC = () => {
   mb={6}
   textAlign="center"
   fontWeight="black"
-  bgGradient="linear(to-r, purple.400, pink.400)"
+  bgGradient="linear(to-r, var(--ink), var(--ink))"
   bgClip="text"
 >
   Voir les salon existants
@@ -288,7 +288,7 @@ const CreateSocialCollection: React.FC = () => {
 
     <Button
   onClick={fetchAllSalons}
-  bgGradient="linear(to-r, blue.500, cyan.400)"
+  bgGradient="linear(to-r, blue.500, blue.500)"
   color="white"
   mb={4}
   isLoading={isFetchingSalons}
@@ -317,7 +317,7 @@ const CreateSocialCollection: React.FC = () => {
         mb={6}
         textAlign="center"
         fontWeight="black"
-        bgGradient="linear(to-r, purple.400, pink.400)"
+        bgGradient="linear(to-r, var(--ink), var(--ink))"
         bgClip="text"
       >
         Création d’un salon social
@@ -327,7 +327,7 @@ const CreateSocialCollection: React.FC = () => {
         mb={6}
         textAlign="center"
         fontWeight="black"
-        bgGradient="linear(to-r, purple.400, pink.400)"
+        bgGradient="linear(to-r, var(--ink), var(--ink))"
         bgClip="text"
       >
         Attention addresse adhesion du contrat doit etre management adhesion
@@ -383,7 +383,7 @@ const CreateSocialCollection: React.FC = () => {
 
         <Button
           mt={3}
-          bgGradient="linear(to-r, teal.500, green.400)"
+          bgGradient="linear(to-r, teal.500, teal.500)"
           color="white"
           onClick={uploadToIPFS}
           isLoading={isUploading}
@@ -409,10 +409,10 @@ Nom de la collection : {metadata.name || "— (sera le même que le salon)"}
             fontSize="lg"
             fontWeight="bold"
             borderRadius="full"
-            bgGradient="linear(to-r, purple.700, pink.600)"
+            bgGradient="linear(to-r, purple.700, purple.700)"
             color="white"
             boxShadow="lg"
-            _hover={{ transform: "scale(1.05)" }}
+            _hover={{ }}
             isLoading={isLoading}
           >
             🚀 Créer le salon social

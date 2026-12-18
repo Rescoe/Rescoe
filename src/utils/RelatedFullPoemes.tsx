@@ -50,7 +50,7 @@ const RelatedFullPoems: React.FC<Props> = ({ haiku, allHaikus, title }) => {
           <VStack
             key={`${item.mintContractAddress}-${item.uniqueIdAssociated}-${i}`}
             as={motion.div}
-            whileHover={{ scale: 1.05 }}
+           
             bg="pinkAlpha.100"
             borderRadius="xl"
             p={3}

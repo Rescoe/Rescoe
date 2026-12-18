@@ -153,7 +153,7 @@ const StepCard = ({
       cursor="pointer"
       onClick={onClick}
       transition="all 0.2s"
-      _hover={{ borderColor: "brand.gold", transform: "translateY(-2px)" }}
+      _hover={{ borderColor: "brand.gold", }}
       flexShrink={0}
     >
       {/* Badge niveau */}

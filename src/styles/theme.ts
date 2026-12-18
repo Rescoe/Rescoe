@@ -2,7 +2,7 @@ import { extendTheme, ThemeConfig, StyleFunctionProps } from "@chakra-ui/react";
 import { keyframes } from "@emotion/react";
 
 export const config: ThemeConfig = {
-  initialColorMode: "light",
+  initialColorMode: "dark",
   useSystemColorMode: false,
 };
 
@@ -21,34 +21,31 @@ export const borderAnimation = keyframes`
 `;
 
 //Fond cream
+// Les teintes décoratives de Chakra (rose, violet, turquoise, orange…) sont ramenées à deux familles :
+// bleu (identité du site) et or (accent, avertissements). Rouge et vert restent pour erreurs et succès.
+const blueScale = { 50:"#eaf2f8",100:"#cfe1ee",200:"#a5c6de",300:"#78a6c9",400:"#4a83ad",500:"#1f6290",600:"#00416a",700:"#00355a",800:"#012a47",900:"#011c39" };
+const goldScale = { 50:"#fffbe8",100:"#fff4c4",200:"#ffeda6",300:"#f6dd7e",400:"#e8c95a",500:"#d4b13f",600:"#b8962f",700:"#8f7424",800:"#66521a",900:"#3d3110" };
+
 export const colors = {
   // Legacy token names are still referenced by Chakra components.
+  // Palette d'origine du site (bleu nuit + or). Une seule source : les variables CSS de site.css
+  // (--paper, --ink, --accent, --ember) en reprennent les valeurs.
   brand: {
-    gold: "#f47759", mauve: "#373532", blue: "#ae3119",
-    navy: "#1c1b18", cream: "#f8f7f3",
-    textDark: "#1c1b18", textLight: "#f8f7f3",
-    startLight: "#1c1b18", endLight: "#aa341c",
-    startDark: "#ff8266", endDark: "#f8f7f3",
+    gold: "#FFEDA6", mauve: "#0F314F", blue: "#00416A",
+    navy: "#011C39", cream: "#FFFBE8",
+    textDark: "#011C39", textLight: "#F7F5EC",
+    startLight: "#011C39", endLight: "#00416A",
+    startDark: "#FFEDA6", endDark: "#F7F5EC",
   },
+  teal: blueScale, cyan: blueScale, purple: blueScale, pink: blueScale, blue: blueScale,
+  orange: goldScale, yellow: goldScale,
 };
 
+// Plus de dégradés de bordure : un trait uni (bleu en clair, or en sombre). Les noms sont conservés
+// parce que plusieurs composants les importent.
 export const gradients = {
-  cardBorderLight: `linear-gradient(45deg,
-    ${colors.brand.navy} 0%,
-    ${colors.brand.blue} 25%,
-    ${colors.brand.cream} 50%,
-    ${colors.brand.blue} 70%,
-    ${colors.brand.blue} 85%,
-    ${colors.brand.navy} 100%
-  )`,
-  cardBorderDark: `linear-gradient(45deg,
-    ${colors.brand.gold} 0%,
-    ${colors.brand.cream} 25%,
-    ${colors.brand.navy} 50%,
-    ${colors.brand.cream} 70%,
-    ${colors.brand.cream} 85%,
-    ${colors.brand.gold} 100%
-  )`,
+  cardBorderLight: `linear-gradient(${colors.brand.blue}, ${colors.brand.blue})`,
+  cardBorderDark: `linear-gradient(${colors.brand.gold}, ${colors.brand.gold})`,
 };
 
 export const Backgrounds = {
@@ -67,7 +64,7 @@ export const styles = {
         props.colorMode === "light"
           ? colors.brand.textDark
           : colors.brand.textLight,
-      transition: "background 0.4s ease, color 0.4s ease",
+      
       fontFamily: "var(--sans)",
       minHeight: "100vh",
     },
@@ -77,15 +74,14 @@ export const styles = {
 export const hoverStyles = {
   brandHover: {
     _hover: {
-      bg: "#9b2914", color:"white",
+      bg: "#002f4d", color:"white",
     },
   },
 };
 
 export const brandHover = {
-  transform: "translateY(-2px)",
-  transition: "all 0.3s ease",
-  shadow: "sm",
+  transform: "none",
+  transition: "background .15s ease, color .15s ease",
 };
 
 
@@ -97,7 +93,7 @@ export const effects = {
 
 // 🌟 Animation réutilisable pour les GridItems
 export const animations = {
-  borderGlow: `${borderAnimation} 6s linear infinite`,
+  borderGlow: "none",
 };
 
 
@@ -106,26 +102,41 @@ export const components = {
     baseStyle: (props: StyleFunctionProps) => ({
       bg:
         props.colorMode === "light"
-          ? "rgba(255, 255, 255, 0.8)"
-          : "#282723",
-      borderRadius: "2xl",
-      boxShadow:
-        props.colorMode === "light"
-          ? "0 4px 20px rgba(0,0,0,0.1)"
-          : "0 4px 20px rgba(0,0,0,0.3)",
-      backdropFilter: "blur(8px)",
+          ? "var(--paper)"
+          : "var(--wash)",
+      borderRadius: "2px",
+      boxShadow: "none",
+      border: "1px solid var(--rule)",
+
       color:
         props.colorMode === "light"
           ? colors.brand.textDark
           : colors.brand.textLight,
-      transition: "all 0.3s ease-in-out",
+
     }),
   },
 
   Button: {
-    baseStyle: {borderRadius:"2px", fontWeight:600, letterSpacing:"-.01em", _focusVisible:{outline:"3px solid #d05538",outlineOffset:3}},
-    variants:{solid:{bg:"brand.blue",color:"white",_hover:{bg:"#84200e"}}}
+    baseStyle: {borderRadius:"2px", fontWeight:600, letterSpacing:"-.01em", _focusVisible:{outline:"3px solid #FFEDA6",outlineOffset:3}},
+    variants:{solid:(props: StyleFunctionProps)=>({
+      bg: props.colorMode==="light"?"#00416A":"#2A6AA3", color:"white",
+      _hover:{bg: props.colorMode==="light"?"#002f4d":"#3a7cb8", _disabled:{bg: props.colorMode==="light"?"#00416A":"#2A6AA3"}},
+    })}
   },
+  // Menus, listes, champs, fenêtres : un seul aspect, aplat et trait fin, couleurs du site.
+  Menu: {
+    baseStyle: {
+      list: { bg: "var(--paper)", color: "var(--ink)", border: "1px solid", borderColor: "var(--rule)", borderRadius: "2px", boxShadow: "none", py: 1, minW: "14rem" },
+      item: { bg: "transparent", color: "var(--ink)", _hover: { bg: "var(--wash)" }, _focus: { bg: "var(--wash)" } },
+    },
+  },
+  Popover: { baseStyle: { content: { bg: "var(--paper)", color: "var(--ink)", border: "1px solid", borderColor: "var(--rule)", borderRadius: "2px", boxShadow: "none" } } },
+  Modal: { baseStyle: { dialog: { bg: "var(--paper)", color: "var(--ink)", border: "1px solid", borderColor: "var(--rule)", borderRadius: "2px", boxShadow: "none" }, overlay: { bg: "blackAlpha.600", backdropFilter: "none" } } },
+  Drawer: { baseStyle: { dialog: { bg: "var(--paper)", color: "var(--ink)", boxShadow: "none" }, overlay: { bg: "blackAlpha.600", backdropFilter: "none" } } },
+  Input: { defaultProps: { variant: "outline" }, variants: { outline: { field: { bg: "transparent", border: "1px solid", borderColor: "var(--rule)", borderRadius: "2px", _hover: { borderColor: "var(--quiet)" }, _focusVisible: { borderColor: "var(--ember)", boxShadow: "none", outline: "2px solid var(--ember)", outlineOffset: "1px" } } } } },
+  Textarea: { variants: { outline: { bg: "transparent", border: "1px solid", borderColor: "var(--rule)", borderRadius: "2px", _hover: { borderColor: "var(--quiet)" }, _focusVisible: { borderColor: "var(--ember)", boxShadow: "none", outline: "2px solid var(--ember)", outlineOffset: "1px" } } } },
+  Select: { variants: { outline: { field: { bg: "transparent", border: "1px solid", borderColor: "var(--rule)", borderRadius: "2px", _hover: { borderColor: "var(--quiet)" }, _focusVisible: { borderColor: "var(--ember)", boxShadow: "none", outline: "2px solid var(--ember)", outlineOffset: "1px" } } } } },
+  Tooltip: { baseStyle: { bg: "var(--ink)", color: "var(--paper)", borderRadius: "2px", boxShadow: "none" } },
   Heading: {
     baseStyle: (props: StyleFunctionProps) => ({
       color: props.colorMode==="light"?colors.brand.navy:colors.brand.cream,

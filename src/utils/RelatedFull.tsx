@@ -55,7 +55,7 @@ const RelatedFull: React.FC<Props> = ({ nft, allNFTs, title }) => {
           <VStack
           key={`${item.content.mintContractAddress}-${item.content.tokenId}-${i}`}
             as={motion.div}
-            whileHover={{ scale: 1.05 }}
+           
             bg="whiteAlpha.100"
             borderRadius="xl"
             p={3}

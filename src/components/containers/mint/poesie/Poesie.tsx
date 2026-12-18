@@ -288,7 +288,7 @@ const PoemMintingPage: React.FC = () => {
               size="xl"
               textAlign="center"
               fontWeight="black"
-              bgGradient="linear(to-r, brand.gold, brand.cream)"
+              bgGradient="linear(to-r, var(--ink), var(--ink))"
               bgClip="text"
             >
               Mint Poème

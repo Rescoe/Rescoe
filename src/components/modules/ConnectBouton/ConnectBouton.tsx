@@ -244,17 +244,8 @@ const ConnectBouton: React.FC = () => {
           borderColor="brand.goldAlpha"
           boxShadow="0 10px 40px rgba(238,212,132,0.25)"
           backdropFilter="blur(10px)"
-          whileHover={
-            isDesktop
-              ? {
-                  scale: 1.05,
-                  y: -2,
-                  boxShadow: "0 20px 60px rgba(238,212,132,0.35)",
-                  backgroundColor: "var(--chakra-colors-brand-gold)",
-                }
-              : {}
-          }
-          whileTap={{ scale: 0.98 }}
+         
+         
           _active={{ transform: "scale(0.98)" }}
           mx={1}
           data-loading={isConnecting}
@@ -265,8 +256,6 @@ const ConnectBouton: React.FC = () => {
         <MenuList
           p={2}
           borderRadius="2xl"
-          backdropFilter="blur(18px)"
-          bg="rgba(20,20,24,0.95)"
           border="1px solid"
           boxShadow="0 20px 80px rgba(0,0,0,0.45)"
           minW="280px"
@@ -339,15 +328,7 @@ const ConnectBouton: React.FC = () => {
         color="brand.cream"
         backdropFilter="blur(12px)"
         boxShadow="0 8px 28px rgba(0,0,0,0.35)"
-        whileHover={
-          isDesktop
-            ? {
-                scale: 1.05,
-                y: -1,
-                boxShadow: "0 14px 40px rgba(0,0,0,0.45)",
-              }
-            : {}
-        }
+       
         _hover={{
           borderColor: "brand.gold",
           bg: "brand.navy",
@@ -398,10 +379,6 @@ const ConnectBouton: React.FC = () => {
       </Tooltip>
 
       <MenuList
-        backdropFilter="blur(18px)"
-        bg="brand.navy"
-        border="1px solid"
-        borderColor="brand.cream/30"
         minW={{ base: "300px", md: "320px" }}
         p={0}
       >
@@ -465,10 +442,8 @@ const ConnectBouton: React.FC = () => {
                   _hover={{
                     bg: "brand.cream",
                     boxShadow: "0 6px 20px rgba(238,212,132,0.6)",
-                    transform: "translateY(-1px)",
                   }}
                   _active={{
-                    transform: "translateY(0px)",
                     boxShadow: "0 2px 8px rgba(238,212,132,0.3)",
                   }}
                   transition="all 0.2s"

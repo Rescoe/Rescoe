@@ -48,7 +48,7 @@ export default function RelatedNFTs({ nft, allNFTs }: RelatedNFTsProps) {
             borderWidth="1px"
             borderRadius="lg"
             overflow="hidden"
-            _hover={{ transform: "scale(1.03)", transition: "0.2s" }}
+            _hover={{ transition: "0.2s" }}
           >
             <Image
               src={r.image}

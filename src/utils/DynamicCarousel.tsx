@@ -237,7 +237,7 @@ const GridLayout: React.FC<GridLayoutProps> = ({
                  display="flex" alignItems="center" justifyContent="center"
                  cursor="pointer" minW="120px" minH="120px" w="100%" h="100%"
                  border="1px solid rgba(255,255,255,0.1)" borderRadius="md" overflow="hidden"
-                 _hover={{ borderColor: "pink.400", transform: "scale(1.02)" }}
+                 _hover={{ borderColor: "pink.400", }}
                  transition="all 0.2s"
                  onClick={() => {
                    moveToIndex(offset);

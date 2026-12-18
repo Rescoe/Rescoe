@@ -40,7 +40,7 @@ export default function Residents() {
               >
                 <Card
                   cursor="pointer"
-                  _hover={{ transform: 'translateY(-4px)', boxShadow: '2xl' }}
+                  _hover={{ boxShadow: '2xl' }}
                   borderWidth={2}
                   borderColor={connectedAddress?.toLowerCase() === resident.address.toLowerCase() ? "green.400" : "transparent"}
                 >

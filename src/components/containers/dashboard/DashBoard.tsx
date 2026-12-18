@@ -518,7 +518,6 @@ const Dashboard = () => {
                                   _hover={{
                                     ...hoverStyles.brandHover._hover,
                                     borderColor: useColorModeValue('brand.blue', 'brand.mauve'),
-                                    transform: "translateY(-4px)",
                                   }}
                                   onClick={() => goToToken(Number(nft.tokenId))}
                                   flexShrink={0}
@@ -540,7 +539,7 @@ const Dashboard = () => {
                                       h="full"
                                       objectFit="cover"
                                       transition="transform 0.3s ease"
-                                      _hover={{ transform: "scale(1.05)" }}
+                                      _hover={{ }}
                                     />
                                   </Box>
 

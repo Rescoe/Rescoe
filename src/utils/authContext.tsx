@@ -5,6 +5,8 @@ import detectEthereumProvider from "@metamask/detect-provider";
 import type { Web3Auth } from "@web3auth/modal";
 import { IProvider } from "@web3auth/base";
 import { useToast } from "@chakra-ui/react";
+import { Contract } from "ethers";
+import { getReadProvider } from "@/utils/baseProvider";
 import ABI from "../components/ABI/ABIAdhesion.json";
 import Loading from "./Loading";
 
@@ -132,15 +134,17 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     }
     setRoleLoading(true);
     try {
-      const contract = new web3Instance.eth.Contract(ABI as any, CONTRACT_ADDRESS);
-      const owner = (await contract.methods.owner().call()) as string;
+      // Lecture via le RPC du site (réseau fixé), jamais via le réseau du portefeuille :
+      // un portefeuille sur un autre réseau ne doit pas casser toutes les pages.
+      const contract = new Contract(CONTRACT_ADDRESS, ABI as any, getReadProvider(process.env.NEXT_PUBLIC_URL_SERVER_MORALIS));
+      const owner = (await contract.owner()) as string;
 
       if (owner && userAddress.toLowerCase() === owner.toLowerCase()) {
         setRole("admin");
         return;
       }
 
-      const memberInfo: MemberInfo = await contract.methods.members(userAddress).call();
+      const memberInfo = (await contract.members(userAddress)) as MemberInfo;
       if (!memberInfo || !memberInfo.exists) {
         setRole("non-member");
         return;
@@ -149,7 +153,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       const roleIndex = parseInt(String(memberInfo.role), 10);
       setRole(roleMapping[roleIndex] || null);
     } catch (error) {
-      console.error("[fetchRole] Error:", error);
+      // Message simple (pas d'objet Error) : en développement, Next afficherait un écran d'erreur plein page.
+      console.warn("[fetchRole] rôle indisponible :", error instanceof Error ? error.message.slice(0, 120) : "erreur");
       setRole(null);
     } finally {
       setRoleLoading(false);

@@ -535,7 +535,7 @@ const isUserOwner =
         <Heading
           size={{ base: "2xl", md: "3xl" }}
           mb={4}
-          bgGradient="linear(to-r, brand.gold, brand.gold)"
+          bgGradient="linear(to-r, var(--ink), var(--ink))"
           bgClip="text"
         >
           {poemData.title}
@@ -583,12 +583,10 @@ const isUserOwner =
                   borderRadius="2xl"
                   boxShadow="0 12px 40px rgba(238, 212, 132, 0.4)"
                   _hover={{
-                    transform: "translateY(-4px) scale(1.02)",
                     boxShadow: "0 20px 60px rgba(238, 212, 132, 0.6)",
                     bgGradient: "linear(to-r, brand.cream, brand.cream)"
                   }}
                   _active={{
-                    transform: "translateY(-2px) scale(0.98)"
                   }}
                   transition="all 0.3s cubic-bezier(0.4, 0, 0.2, 1)"
                   onClick={() => tokenIdNumber && handleBuy(tokenIdNumber)}
@@ -640,7 +638,7 @@ const isUserOwner =
         {/* Modal vente (inchangé mais mieux stylé) */}
         <Modal isOpen={isOpen} onClose={onClose}>
           <ModalOverlay />
-          <ModalContent borderRadius="2xl" bgGradient="linear(to-b, brand.cream, whiteAlpha.900)">
+          <ModalContent borderRadius="2xl" bgGradient="linear(to-r, brand.cream, brand.cream)">
             <ModalHeader bg="brand.gold" borderRadius="xl">
               Mettre en vente le haiku
             </ModalHeader>

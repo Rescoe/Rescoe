@@ -39,7 +39,6 @@ const CollectionCard: React.FC<CollectionCardProps> = ({ collection, type }) => 
         cursor="pointer"
         _hover={{
           boxShadow: 'xl',
-          transform: 'translateY(-4px)',
           transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)'
         }}
         boxShadow="md"
@@ -77,7 +76,7 @@ const CollectionCard: React.FC<CollectionCardProps> = ({ collection, type }) => 
             width="100%"
             height="100%"
             transition="transform 0.4s ease"
-            _hover={{ transform: "scale(1.05)" }}
+            _hover={{ }}
             fallbackSrc="https://via.placeholder.com/200x200/eee/999?text=?"
           />
         </Box>

@@ -177,7 +177,7 @@ const renderDayEvents = () => {
         overflow="hidden"
         mb={4}
         bg={isFuture ? "var(--paper)" : "var(--wash)"}
-        _hover={{ transform: "scale(1.01)", transition: "0.2s" }}
+        _hover={{ transition: "0.2s" }}
       >
         <Box w="6px" mb={4} />
         <Text fontWeight="bold">{rules.title || cfg?.title || "Atelier sans titre"}</Text>

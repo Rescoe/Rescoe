@@ -270,14 +270,8 @@ useEffect(() => {
                       fontSize="9px"
                       borderRadius="full"
                       px={1.5}
-                      animate={{
-                        scale: [1, 1.25, 1],
-                        opacity: [1, 0.6, 1]
-                      }}
-                      transition={{
-                        duration: 1.2,
-                        repeat: Infinity
-                      }}
+                     
+                     
                     >
                       {evolutionCount}
                     </MotionBadge>
@@ -285,8 +279,6 @@ useEffect(() => {
                 </MotionMenuButton>
 
                   <MenuList
-                    bg="gray.800"
-                    borderColor="brand.cream"
                     minW="0"
                     w={{ base: "92vw", md: "320px" }}
                     maxW="92vw"

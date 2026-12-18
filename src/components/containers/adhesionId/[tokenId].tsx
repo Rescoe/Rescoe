@@ -195,7 +195,7 @@ const DetailsTab = ({
             px={4}
             py={2}
             borderRadius="full"
-            bgGradient="linear(to-r, brand.gold, brand.cream)"
+            bgGradient="linear(to-r, brand.gold, brand.gold)"
             color="brand.navy"
             fontSize="xs"
             fontWeight="semibold"
@@ -289,7 +289,7 @@ const EditProfileTab = ({ initialName, initialBio, onSave }: EditProfileTabProps
         w="full"
         size="lg"
         borderRadius="2xl"
-        bgGradient="linear(to-r, brand.gold, brand.cream)"
+        bgGradient="linear(to-r, brand.gold, brand.gold)"
         color="brand.navy"
         _hover={brandHover}
         onClick={handleSave}
@@ -461,7 +461,7 @@ const EvolutionTab = ({
       <Card
         variant="elevated"
         w="full"
-        bgGradient="linear(to-r, brand.navy, #1a3a52)"
+        bgGradient="linear(to-r, brand.navy, brand.navy)"
         color="brand.cream"
         shadow="lg"
         borderRadius={{ base: 'lg', md: 'xl' }}
@@ -618,7 +618,7 @@ const EvolutionTab = ({
                 size={{ base: 'lg', md: 'lg' }}
                 w="full"
                 h={{ base: '48px', md: '56px' }}
-                bgGradient="linear(to-r, brand.gold, #d4af37)"
+                bgGradient="linear(to-r, brand.gold, brand.gold)"
                 color="brand.navy"
                 fontSize={{ base: 'md', md: 'lg' }}
                 fontWeight="extrabold"
@@ -698,7 +698,7 @@ const BurnTab = ({ tokenId, isBurning, onBurn }: BurnTabProps) => (
       size="lg"
       w="full"
       borderRadius="2xl"
-      bgGradient="linear(to-r, red.500, red.600)"
+      bgGradient="linear(to-r, red.500, red.500)"
       color="white"
       fontWeight="extrabold"
       boxShadow="lg"
@@ -869,8 +869,8 @@ const TokenPage = () => {
   // BONUS FIX — useColorModeValue appelé inconditionnellement au top-level,
   // jamais à l'intérieur d'un if/callback/return conditionnel.
   const headingGradient = useColorModeValue(
-    'linear(to-r, brand.navy, brand.blue)',
-    'linear(to-r, brand.gold, brand.cream)'
+    'linear(to-r, brand.navy, brand.navy)',
+    'linear(to-r, brand.gold, brand.gold)'
   );
   const imageShadow = useColorModeValue('lg', 'dark-lg');
 
@@ -1063,7 +1063,7 @@ const TokenPage = () => {
           size="md"
           onClick={() => loadTokenData(true)}
           borderRadius="xl"
-          bgGradient="linear(to-r, brand.gold, brand.cream)"
+          bgGradient="linear(to-r, brand.gold, brand.gold)"
           color="brand.navy"
           _hover={brandHover}
         >

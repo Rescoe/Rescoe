@@ -58,7 +58,7 @@ const CollectionCardSkeleton = () => (
     p={3}
     borderRadius="xl"
     bg="bg-surface"
-    _hover={{ transform: "translateY(-4px)", shadow: "lg" }}
+    _hover={{ shadow: "lg" }}
     transition="all 0.2s"
   >
     <Skeleton height="180px" borderRadius="lg" mb={3} />
@@ -231,10 +231,10 @@ const HorizontalCarousel: React.FC<HorizontalCarouselProps> = ({
             key={collection.id}
             flex="0 0"
             width={itemWidth}
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.2 }}
-            whileHover={{ y: -4 }}
+           
+           
+           
+           
           >
             <NextLink
               href={`/galerie/${collection.collectionType.toLowerCase()}?search=${encodeURIComponent(collection.name)}`}
@@ -529,11 +529,8 @@ const CollectionsByType: React.FC<{ creator: string }> = ({ creator }) => {
       <Box textAlign="center" py={12} bg="bg-subtle" borderRadius="xl">
       <Flex justify="center" align="center" mb={4}>
           <MotionBox
-            animate={{
-              scale: [1, 1.1, 1],
-              rotate: [0, 5, -5, 0]
-            }}
-            transition={{ duration: 2, repeat: Infinity }}
+           
+           
             mb={4}
           >
             <Box

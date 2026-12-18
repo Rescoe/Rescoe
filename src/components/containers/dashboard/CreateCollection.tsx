@@ -609,7 +609,7 @@ const tx = await handleMessageTransactions(
           border="1px solid"
           borderColor={colorMode === "light" ? "brand.navy" : "brand.cream"}
           bgGradient={gradients.cardBorderLight}
-          animation={animations.borderGlow}
+         
         >
           <Image
             src={previewUrl}
@@ -619,7 +619,6 @@ const tx = await handleMessageTransactions(
             mx="auto"
             transition="all 0.4s cubic-bezier(0.4, 0, 0.2, 1)"
             _hover={{
-              transform: "scale(1.05)",
               boxShadow: colorMode === "light" ? effects.glowLight : effects.glowDark
             }}
           />

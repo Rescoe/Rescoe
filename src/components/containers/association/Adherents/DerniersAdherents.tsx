@@ -120,7 +120,6 @@ const DerniersAdherents: React.FC = () => {
         borderColor={borderColorLocal}
         transition="all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1)"
         _hover={{
-          transform: "translateY(-6px) rotate(1deg) scale(1.08)",
           boxShadow: "0 25px 600px rgba(238,212,132,0.4)",
           borderWidth: "1px",
           borderColor: "brand.gold",
@@ -224,13 +223,12 @@ const DerniersAdherents: React.FC = () => {
               p={6}
               transition="all 0.35s cubic-bezier(0.4, 0, 0.2, 1)"
               _hover={{
-                transform: "translateY(-8px) scale(1.02)",
                 boxShadow: "0 25px 60px rgba(238,212,132,0.4)",
                 borderColor: "brand.gold",
                 background:
                   "linear-gradient(135deg, brand.cream 0%, rgba(238,212,132,0.1) 100%)",
               }}
-              _active={{ transform: "translateY(-4px) scale(1.01)" }}
+              _active={{ }}
               sx={{
                 animation: "pulse 2s ease-in-out infinite",
                 "@keyframes pulse": {
@@ -300,7 +298,6 @@ const DerniersAdherents: React.FC = () => {
                 borderRadius="full"
                 fontWeight="bold"
                 _hover={{
-                  transform: "translateY(-2px)",
                   boxShadow: "0 6px 20px rgba(0,0,0,0.25)",
                 }}
                 _active={{ transform: "scale(0.97)" }}

@@ -134,10 +134,9 @@ const FeaturedMembers: React.FC<FeaturedMembersProps> = ({ addresses }) => {
         colorMode === "light" ? gradients.cardBorderLight : gradients.cardBorderDark
       }
       backgroundSize="300% 300%"
-      animation={animations.borderGlow}
+     
       _hover={{
         animation: animations.borderGlow.replace("6s", "2s"),
-        transform: "scale(1.05)",
         boxShadow:
           colorMode === "light"
             ? "0 0 25px rgba(180, 166, 213, 0.6)"
@@ -180,7 +179,7 @@ const FeaturedMembers: React.FC<FeaturedMembersProps> = ({ addresses }) => {
     <Box px={{ base: 4, md: 8 }} py={{ base: 1, md: 4 }}>
       <Heading
         textAlign="center"
-        bgGradient="linear(to-r, brand.cream, cream.400)"
+        bgGradient="linear(to-r, var(--ink), var(--ink))"
         bgClip="text"
         fontSize={{ base: "2xl", md: "3xl" }}
       >
@@ -216,17 +215,16 @@ const FeaturedMembers: React.FC<FeaturedMembersProps> = ({ addresses }) => {
                   : gradients.cardBorderDark
               }
               backgroundSize="300% 300%"
-              animation={animations.borderGlow}
+             
               transition="all 0.35s cubic-bezier(0.4, 0, 0.2, 1)"
               _hover={{
                 animation: animations.borderGlow.replace("6s", "2s"),
-                transform: "translateY(-8px) scale(1.02)",
                 boxShadow:
                   colorMode === "light"
                     ? "0 0 25px rgba(180, 166, 213, 0.6), 0 25px 60px rgba(238,212,132,0.4)"
                     : "0 0 25px rgba(238, 212, 132, 0.6), 0 25px 60px rgba(238,212,132,0.4)",
               }}
-              _active={{ transform: "translateY(-4px) scale(1.01)" }}
+              _active={{ }}
               minH={{ base: "290px", md: "330px" }}
               display="flex"
               flexDirection="column"
@@ -311,11 +309,10 @@ const FeaturedMembers: React.FC<FeaturedMembersProps> = ({ addresses }) => {
                   borderRadius="full"
                   fontWeight="bold"
                   colorScheme="cream"
-                  bgGradient="linear(to-r, brand.cream, cream.400)"
+                  bgGradient="linear(to-r, brand.cream, brand.cream)"
                   color="white"
                   boxShadow="0 4px 15px rgba(244,143,177,0.3)"
                   _hover={{
-                    transform: "translateY(-3px)",
                     boxShadow:
                       colorMode === "light"
                         ? "0 8px 35px rgba(244,143,177,0.6)"

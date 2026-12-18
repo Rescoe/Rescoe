@@ -126,7 +126,7 @@ const ContactPage: React.FC = () => {
       <Container maxW="7xl">
         {/* Hero Association Art/Web3 */}
         <VStack className="contact-title" spacing={6} align="start" textAlign="left" mb={{ base: 10, md: 16 }}>
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
+          <motion.div>
             <div className="eyebrow">Association loi 1901　/　Contact</div>
             <Heading as="h1" size={{ base: "2xl", md: "4xl" }} fontWeight="extrabold" lineHeight={1.2}>
               Le bureau de RESCOE
@@ -149,7 +149,7 @@ const ContactPage: React.FC = () => {
 
         <Grid templateColumns="minmax(0,1fr)" gap={{ base: 8, md: 16 }} mb={{ base: 12, md: 20 }}>
           <div className="channels"><a href="https://www.instagram.com/r_e_s_c_o_e/">Instagram ↗</a><a href="https://bsky.app/profile/rescoe.bsky.social">Bluesky ↗</a></div>
-          <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.6, delay: 0.2 }}>
+          <motion.div>
             <Box>
               <Heading as="h2" size="2xl" mb={8} textAlign={{ base: "center", lg: "left" }}>
                 Bureau de l'Association
@@ -191,7 +191,7 @@ const ContactPage: React.FC = () => {
 
           {/* Formulaire Bureau */}
           {/*
-          <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.6, delay: 0.4 }}>
+          <motion.div>
             <Box as="form" onSubmit={handleSubmit} p={{ base: 8, md: 12 }} borderWidth={1} borderRadius="3xl" boxShadow="2xl">
               <Heading as="h2" size="xl" mb={6}>Message au Bureau</Heading>
               <VStack spacing={6}>
@@ -222,7 +222,7 @@ const ContactPage: React.FC = () => {
 
         {/* Bureau Dirigeants */}
         <VStack spacing={12} w="full">
-          <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.6 }}>
+          <motion.div>
             <Heading as="h2" size="3xl" textAlign="center" mb={4}>Les Dirigeants de RESCOE</Heading>
             <Text fontSize="lg" textAlign="center" maxW="2xl" mx="auto" opacity={0.8} mb={2}>
               Bureau élu de l'association d'art et Web3.
@@ -243,7 +243,6 @@ const ContactPage: React.FC = () => {
                   textAlign="center"
                   boxShadow="xl"
                   _hover={{
-                    transform: "translateY(-6px)",
                     boxShadow: "0 0 24px rgba(238,212,132,0.2)",
                     borderColor: "brand.gold",
                   }}

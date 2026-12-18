@@ -236,7 +236,7 @@ const Adherent: React.FC = () => {
       mx="auto"
       px={{ base: 4, md: 8, lg: 12 }}
       py={10}
-      bgGradient="linear(to-b, brandStartLight, brandEndLight)"
+      bgGradient="linear(to-r, brandStartLight, brandStartLight)"
       _dark={{ bgGradient: "linear(to-b, brandStartDark, brandEndDark)" }}
       color="textLight"
       rounded="2xl"
@@ -383,7 +383,6 @@ const Adherent: React.FC = () => {
                 bg="cardLight"
                 _dark={{ bg: "cardDark" }}
                 _hover={{
-                  transform: "translateY(-3px)",
                   transition: "0.3s",
                   shadow: "xl",
                 }}
@@ -513,7 +512,7 @@ const Adherent: React.FC = () => {
                           shadow="md"
                           transition="all 0.3s ease"
                           cursor="pointer"
-                          _hover={{ transform: "translateY(-3px)", shadow: "xl" }}
+                          _hover={{ shadow: "xl" }}
                         >
                           <AspectRatio ratio={1} w={{ base: "120px", md: "160px" }}>
                             <Box
@@ -531,7 +530,6 @@ const Adherent: React.FC = () => {
                                 _hover={{
                                   ...hoverStyles.brandHover._hover,
                                   ...brandHover,
-                                  transform: "scale(1.05)",
                                   shadow: "xl",
                                 }}
                               />

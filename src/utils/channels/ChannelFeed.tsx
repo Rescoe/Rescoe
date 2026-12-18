@@ -401,7 +401,7 @@ const ChannelFeed: React.FC<ChannelFeedProps> = ({ channelId }) => {
               borderColor="gray.700"
               borderRadius="xl"
               boxShadow="md"
-              _hover={{ transform: "scale(1.01)" }}
+              _hover={{ }}
               transition="all 0.2s ease"
               cursor="pointer"
               onClick={() => handleExpandMessage(msg)}

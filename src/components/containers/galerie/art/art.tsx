@@ -524,7 +524,7 @@ const UniqueArtGalerie: React.FC<UniqueArtGalerieProps> = ({ initialCollections 
                   onClick={() =>
                     router.push(`/oeuvresId/${nft.mintContractAddress}/${nft.tokenId}`)
                   }
-                  _hover={{ transform: "translateY(-2px)" }}
+                  _hover={{ }}
                   transition="all 0.2s"
                 >
                   <NFTCard
@@ -554,7 +554,7 @@ const CollectionCard: React.FC<CollectionCardProps> = ({ collection, onClick }) 
   <Card
     h="full"
     cursor="pointer"
-    _hover={{ transform: 'translateY(-4px)', boxShadow: 'xl' }}
+    _hover={{ boxShadow: 'xl' }}
     transition="all 0.3s"
     onClick={onClick}
   >

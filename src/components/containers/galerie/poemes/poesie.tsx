@@ -462,7 +462,6 @@ const handleBurn = async (nft: Poem, tokenId: number) => {
                   transition="all 0.2s"
                   _hover={{
                     boxShadow: "lg",
-                    transform: "translateY(-2px)",
                     borderColor: "brand.gold"
                   }}
                   onClick={() => handleCollectionClick(collection.id, collection.mintContractAddress)}
@@ -594,7 +593,6 @@ const handleBurn = async (nft: Poem, tokenId: number) => {
                     transition="all 0.2s"
                     _hover={{
                       boxShadow: "lg",
-                      transform: "translateY(-2px)",
                       borderColor: "brand.gold"
                     }}
                     onClick={() => handleCollectionClick(collection.id, collection.mintContractAddress)}

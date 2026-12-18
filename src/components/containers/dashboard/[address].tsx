@@ -316,11 +316,10 @@ const PublicProfile: React.FC<PublicProfileProps> = ({ address }) => {
               : gradients.cardBorderDark
           }
           backgroundSize="300% 300%"
-          animation={animations.borderGlow}
+         
           transition="all 0.3s ease"
           _hover={{
             animation: animations.borderGlow.replace("6s", "2s"),
-            transform: "scale(1.05)",
             boxShadow:
               colorMode === "light"
                 ? "0 0 25px rgba(180, 166, 213, 0.6)"
@@ -401,7 +400,7 @@ const PublicProfile: React.FC<PublicProfileProps> = ({ address }) => {
                 : gradients.cardBorderDark
             }
             backgroundSize="300% 300%"
-            animation={animations.borderGlow}
+           
             borderRadius="2xl"
             w={{ base: "120px", sm: "140px", md: "160px" }}
             h={{ base: "120px", sm: "140px", md: "160px" }}
@@ -648,7 +647,7 @@ const PublicProfile: React.FC<PublicProfileProps> = ({ address }) => {
                     <Text
                       fontSize="lg"
                       fontWeight="bold"
-                      bgGradient="linear(to-r, brand.cream, brand.gold)"
+                      bgGradient="linear(to-r, var(--ink), var(--ink))"
                       bgClip="text"
                     >
                       {userData?.rewardPoints ?? 0} 🐝
@@ -691,7 +690,7 @@ const PublicProfile: React.FC<PublicProfileProps> = ({ address }) => {
                     <Text
                       fontSize="lg"
                       fontWeight="bold"
-                      bgGradient="linear(to-r, brand.gold, brand.cream)"
+                      bgGradient="linear(to-r, var(--ink), var(--ink))"
                       bgClip="text"
                     >
                       +{userData?.remainingCollections ?? 0}

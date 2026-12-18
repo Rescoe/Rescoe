@@ -56,7 +56,7 @@ const TreeNode = ({ label, sublabel, isHighlighted, onClick, badge, badgeColor =
     textAlign="center"
     cursor={onClick ? "pointer" : "default"}
     onClick={onClick}
-    _hover={onClick ? { borderColor: "brand.gold", transform: "scale(1.03)" } : {}}
+    _hover={onClick ? { borderColor: "brand.gold", } : {}}
     transition="all 0.2s"
     position="relative"
   >

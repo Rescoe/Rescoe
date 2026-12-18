@@ -70,14 +70,14 @@ return (
       Agenda et nouveautés
     </Text>
 
-    <AnimatePresence initial={false} mode="wait">
+    <AnimatePresence mode="wait">
       {!expanded ? (
         <MotionBox
           key="overview"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.4 }}
+         
+         
+         
+         
         >
           <Flex
             direction={{ base: "column", md: "row" }}
@@ -95,12 +95,9 @@ return (
               border="1px solid"
               boxShadow="lg"
               cursor="pointer"
-              whileHover={{
-                scale: 1.03,
-                boxShadow: boxShadowHover,
-              }}
+             
               onClick={() => handleExpand("news")}
-              transition={{ duration: 0.3 }}
+             
               minH={{ base: "280px", md: "600px" }}
             >
 
@@ -127,12 +124,9 @@ return (
               border="1px solid"
               boxShadow="lg"
               cursor="pointer"
-              whileHover={{
-                scale: 1.03,
-                boxShadow: boxShadowHover,
-              }}
+             
               onClick={() => handleExpand("calendar")}
-              transition={{ duration: 0.3 }}
+             
               minH="280px"
             >
             <MiniCalendar onClick={() => handleExpand("calendar")} />
@@ -146,12 +140,9 @@ return (
                 border="1px solid"
                 boxShadow="lg"
                 cursor="pointer"
-                whileHover={{
-                  scale: 1.03,
-                  boxShadow: boxShadowHover,
-                }}
+               
                 onClick={() => handleExpand("expos")}
-                transition={{ duration: 0.3 }}
+               
                 minH="280px"
               >
                 <ChannelPreview

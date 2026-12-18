@@ -264,7 +264,7 @@ const CreateSocialCollection: React.FC = () => {
       {salonConfigured && <Text color="green.400" fontWeight="bold">✅ Salon configuré: {salonName}</Text>}
 
       <Button
-        mt={6} w="full" bgGradient="linear(to-r, teal.500, green.400)"
+        mt={6} w="full" bgGradient="linear(to-r, teal.500, teal.500)"
         onClick={uploadMetadataToIPFS} isLoading={isUploading} isDisabled={!canUpload || !isResident}
       >
         🚀 1. IPFS + Configurer

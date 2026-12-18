@@ -7,23 +7,23 @@
   --mono:Consolas,"Courier New",monospace;
 }
 :root, body.chakra-ui-light {
-  --paper:#f8f7f3;
-  --ink:#1c1b18;
-  --quiet:#595650;
-  --rule:#1c1b183d;
-  --accent:#b8310f;
-  --ember:#b8310f;
-  --wash:#eeece7;
+  --paper:#fffbe8;
+  --ink:#011c39;
+  --quiet:#4a5b6d;
+  --rule:#011c3933;
+  --accent:#00416a;
+  --ember:#00416a;
+  --wash:#f3eed6;
   color-scheme:light;
 }
 body.chakra-ui-dark {
-  --paper:#191917;
-  --ink:#f6f4ee;
-  --quiet:#c4c0b9;
-  --rule:#faf8f13d;
-  --accent:#b8310f;
-  --ember:#ff8166;
-  --wash:#252522;
+  --paper:#011c39;
+  --ink:#f7f5ec;
+  --quiet:#b7c3cf;
+  --rule:#f7f5ec33;
+  --accent:#2a6aa3;
+  --ember:#ffeda6;
+  --wash:#0f314f;
   color-scheme:dark;
 }
 html {
@@ -439,8 +439,6 @@ input::placeholder,textarea::placeholder{color:var(--quiet);opacity:1}
 .poetry-desk p {margin:1rem 0;color:var(--quiet);max-width:64ch}
 .poetry-desk footer a {font-weight:550;color:var(--ember)}
 
-:root, body.chakra-ui-light {--paper:#fcf9f4;--wash:#f3efe9;--ink:#25221f;--quiet:#5d5851;--rule:#25221f3a;--ember:#ac331d}
-body.chakra-ui-dark {--paper:#191917;--wash:#272623;--ink:#f7f4ef;--quiet:#cec7bd;--rule:#faf8f13d;--ember:#ff947e}
 .home-index,.code-desk {color:var(--ink);background:var(--paper)}
 .home-index h2,.home-index h3 {font-family:var(--display);font-weight:400;line-height:1.13}
 .home-room,.home-community,.home-tools {border-bottom:1px solid var(--rule);padding:clamp(2rem,4vw,4.5rem) 0}

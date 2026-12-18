@@ -902,7 +902,7 @@ return (
         size="2xl"
         textAlign="center"
         fontWeight="black"
-        bgGradient="linear(to-r, brand.gold, brand.cream)"
+        bgGradient="linear(to-r, var(--ink), var(--ink))"
         bgClip="text"
         letterSpacing="tight"
       >
@@ -944,7 +944,7 @@ return (
               objectFit="cover"
               mx="auto"
               transition="0.25s"
-              _hover={{ transform: "scale(1.05)" }}
+              _hover={{ }}
             />
           </Box>
         )}

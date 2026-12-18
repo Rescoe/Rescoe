@@ -76,8 +76,8 @@ const MiniCalendar = ({ onClick }: { onClick?: () => void }) => {
       p={6}
       boxShadow="lg"
       cursor="pointer"
-      whileHover={{ scale: 1.03, boxShadow: "0 0 15px rgba(0,0,0,0.2)" }}
-      transition={{ duration: 0.3 }}
+     
+     
       minH="280px"
       bg="gray.900"
       onClick={onClick}

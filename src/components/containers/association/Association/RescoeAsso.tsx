@@ -61,7 +61,7 @@ const AssociationPage = () => {
             {/*}
             <Flex gap={4} direction={{ base: 'column', sm: 'row' }}>
               <Button size="lg" px={10} borderRadius="full"
-                bgGradient="linear(to-r, brand.mauve, brand.blue)" color="white">
+                bgGradient="linear(to-r, brand.mauve, brand.mauve)" color="white">
                 Découvrir le projet
               </Button>
               <Button size="lg" px={10} borderRadius="full" variant="outline" borderColor="var(--rule)">
@@ -193,7 +193,7 @@ const AssociationPage = () => {
               size="lg"
               px={{base:4,md:12}}
               borderRadius="full"
-              bgGradient="linear(to-r, brand.mauve, brand.blue)" color="white">
+              bgGradient="linear(to-r, brand.mauve, brand.mauve)" color="white">
                 Rejoignez-nous
               </Button>
               <Button
@@ -202,7 +202,7 @@ const AssociationPage = () => {
               size="lg"
               px={{base:4,md:12}}
               borderRadius="full"
-              bgGradient="linear(to-r, brand.mauve, brand.blue)" color="white">
+              bgGradient="linear(to-r, brand.mauve, brand.mauve)" color="white">
                 Contactez-nous
               </Button>
 
@@ -401,8 +401,8 @@ const TechCard = ({ icon, title, description, delay = 0 }: TechCardProps) => (
     <ScaleFade in={true} initialScale={0.9} delay={delay}>
     <AnimatedCard
       p={6}
-      whileHover={{ scale: 1.03 }}
-      transition={{ type: "spring", stiffness: 300 } as any} // ← ça passe
+     
+      // ← ça passe
     >
       <VStack spacing={4} align="start">
         <Icon
@@ -442,7 +442,6 @@ const ContractCard = ({ title, description, features, delay = 0 }: ContractCardP
       boxShadow="0 0 25px rgba(180, 166, 213, 0.2)"
       transition="all 0.3s ease"
       _hover={{
-        transform: "translateY(-5px)",
         boxShadow: "0 0 35px rgba(180, 166, 213, 0.4)",
         borderColor: "brand.gold"
       }}
@@ -485,9 +484,8 @@ const StatCard = ({ label, value, icon, trend, delay = 0 }: StatCardProps) => (
       bg="rgba(1, 28, 57, 0.6)"
       border="1px solid"
       borderColor="var(--rule)"
-      transition={{ duration: 0.3 } as any } // Utilisation d'un objet pour définir la durée
+      // Utilisation d'un objet pour définir la durée
       _hover={{
-        transform: "translateY(-3px)",
         boxShadow: "0 0 20px rgba(180, 166, 213, 0.3)",
         borderColor: "brand.gold"
       }}
@@ -610,7 +608,6 @@ const ArchitectureDiagram = () => {
                   borderColor={index === 0 || index === 3 ? "brand.gold" : "brand.mauve"}
                   width="120px"
                   _hover={{
-                    transform: "scale(1.1)",
                     boxShadow: "0 0 15px rgba(180, 166, 213, 0.5)"
                   }}
                   transition="all 0.3s ease"
@@ -739,7 +736,7 @@ const AssociationPage = () => {
   return (
     <Box
       minH="100vh"
-      bgGradient="linear(to-b, brand.navy, brand.navy)"
+      bgGradient="linear(to-r, brand.navy, brand.navy)"
       color="var(--ink)"
       position="relative"
       overflowX="hidden"
@@ -775,7 +772,7 @@ const AssociationPage = () => {
               size={{ base: "2xl", md: "4xl" }}
               mb={6}
               lineHeight="1.2"
-              bgGradient="linear(to-r, brand.gold, brand.mauve)"
+              bgGradient="linear(to-r, var(--ink), var(--ink))"
               bgClip="text"
               textShadow="0 0 15px rgba(238, 212, 132, 0.3)"
             >
@@ -804,17 +801,16 @@ const AssociationPage = () => {
             >
               <Button
                 size="lg"
-                bgGradient="linear(to-r, brand.mauve, brand.blue)"
+                bgGradient="linear(to-r, brand.mauve, brand.mauve)"
                 color="white"
                 fontWeight="bold"
                 px={8}
                 py={6}
                 borderRadius="full"
                 _hover={{
-                  transform: "scale(1.05)",
                   boxShadow: effects.glowDark,
                 }}
-                animation={`${pulse('#B4A6D5')} 4s infinite`}
+               
                 onClick={onOpen}
               >
                 Découvrir notre écosystème
@@ -832,7 +828,6 @@ const AssociationPage = () => {
                 _hover={{
                   bg: "rgba(180, 166, 213, 0.1)",
                   borderColor: "brand.gold",
-                  transform: "scale(1.03)"
                 }}
               >
                 Devenir membre
@@ -868,7 +863,7 @@ const AssociationPage = () => {
               size="2xl"
               textAlign="center"
               mb={12}
-              bgGradient="linear(to-r, brand.gold, brand.mauve)"
+              bgGradient="linear(to-r, var(--ink), var(--ink))"
               bgClip="text"
             >
               Notre Mission & Vision
@@ -911,7 +906,7 @@ const AssociationPage = () => {
                   height="100%"
                 >
                   <Box
-                    bgGradient="linear(to-br, brand.navy, rgba(1, 28, 57, 0.8))"
+                    bgGradient="linear(to-r, brand.navy, brand.navy)"
                     p={6}
                     height="100%"
                     display="flex"
@@ -960,7 +955,7 @@ const AssociationPage = () => {
               size="2xl"
               textAlign="center"
               mb={12}
-              bgGradient="linear(to-r, brand.gold, brand.mauve)"
+              bgGradient="linear(to-r, var(--ink), var(--ink))"
               bgClip="text"
             >
               Architecture Technique Web3
@@ -977,7 +972,7 @@ const AssociationPage = () => {
               size="2xl"
               textAlign="center"
               mb={12}
-              bgGradient="linear(to-r, brand.gold, brand.mauve)"
+              bgGradient="linear(to-r, var(--ink), var(--ink))"
               bgClip="text"
             >
               Nos Activités
@@ -1016,7 +1011,7 @@ const AssociationPage = () => {
               size="2xl"
               textAlign="center"
               mb={12}
-              bgGradient="linear(to-r, brand.gold, brand.mauve)"
+              bgGradient="linear(to-r, var(--ink), var(--ink))"
               bgClip="text"
             >
               Stack Technique
@@ -1036,7 +1031,6 @@ const AssociationPage = () => {
                   borderColor="var(--rule)"
                   transition="all 0.3s ease"
                   _hover={{
-                    transform: "translateY(-5px)",
                     boxShadow: "0 0 25px rgba(180, 166, 213, 0.3)",
                     borderColor: "brand.gold"
                   }}
@@ -1077,7 +1071,7 @@ const AssociationPage = () => {
             >
               <GridItem
                 p={{base:4,md:10}}
-                bgGradient="linear(to-br, brand.navy, rgba(1, 28, 57, 0.9))"
+                bgGradient="linear(to-r, brand.navy, brand.navy)"
               >
                 <VStack align="start" spacing={6}>
                   <Tag size="lg" variant="solid" bg="brand.mauve" color="brand.navy" borderRadius="full" px={4} py={2}>
@@ -1176,7 +1170,7 @@ const AssociationPage = () => {
 
                   <Button
                     size="lg"
-                    bgGradient="linear(to-r, brand.mauve, brand.blue)"
+                    bgGradient="linear(to-r, brand.mauve, brand.mauve)"
                     color="white"
                     fontWeight="bold"
                     width="100%"
@@ -1184,10 +1178,9 @@ const AssociationPage = () => {
                     borderRadius="full"
                     py={7}
                     _hover={{
-                      transform: "scale(1.03)",
                       boxShadow: effects.glowDark,
                     }}
-                    animation={`${pulse('#B4A6D5')} 4s infinite`}
+                   
                   >
                     Devenir membre dès maintenant
                   </Button>
@@ -1204,7 +1197,7 @@ const AssociationPage = () => {
               size="2xl"
               textAlign="center"
               mb={12}
-              bgGradient="linear(to-r, brand.gold, brand.mauve)"
+              bgGradient="linear(to-r, var(--ink), var(--ink))"
               bgClip="text"
             >
               Partenariat avec notre SAS
@@ -1318,7 +1311,7 @@ const AssociationPage = () => {
 
                 <GridItem
                   p={{base:4,md:8}}
-                  bgGradient="linear(to-br, var(--wash), brand.navy)"
+                  bgGradient="linear(to-r, var(--wash), var(--wash))"
                   borderLeft={{ md: "1px solid" }}
                   borderColor="var(--rule)"
                 >
@@ -1395,7 +1388,7 @@ const AssociationPage = () => {
               as="h2"
               size="2xl"
               mb={6}
-              bgGradient="linear(to-r, brand.gold, brand.mauve)"
+              bgGradient="linear(to-r, var(--ink), var(--ink))"
               bgClip="text"
             >
               Prêt à rejoindre l'aventure ?
@@ -1422,17 +1415,16 @@ const AssociationPage = () => {
             >
               <Button
                 size="lg"
-                bgGradient="linear(to-r, brand.mauve, brand.blue)"
+                bgGradient="linear(to-r, brand.mauve, brand.mauve)"
                 color="white"
                 fontWeight="bold"
                 px={8}
                 py={7}
                 borderRadius="full"
                 _hover={{
-                  transform: "scale(1.05)",
                   boxShadow: effects.glowDark,
                 }}
-                animation={`${pulse('#B4A6D5')} 4s infinite`}
+               
               >
                 Devenir membre
               </Button>
@@ -1449,7 +1441,6 @@ const AssociationPage = () => {
                 _hover={{
                   bg: "rgba(180, 166, 213, 0.1)",
                   borderColor: "brand.gold",
-                  transform: "scale(1.03)"
                 }}
               >
                 Contactez-nous
@@ -1547,7 +1538,7 @@ const AssociationPage = () => {
             <Button
               mr={3}
               onClick={onClose}
-              bgGradient="linear(to-r, brand.mauve, brand.blue)"
+              bgGradient="linear(to-r, brand.mauve, brand.mauve)"
               color="var(--ink)"
               _hover={{ opacity: 0.9 }}
             >

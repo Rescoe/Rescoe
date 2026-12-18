@@ -69,7 +69,6 @@ const NFTCard: React.FC<NFTCardProps> = ({ nft, buyNFT }) => {
       transition="all 0.4s cubic-bezier(0.4, 0, 0.2, 1)"
       cursor="pointer"
       _hover={{
-        transform: "translateY(-8px)",
         boxShadow: useColorModeValue(
           `0 20px 40px rgba(0,65,106,0.2)`,
           `0 20px 40px rgba(0,0,0,0.5)`
@@ -86,7 +85,7 @@ const NFTCard: React.FC<NFTCardProps> = ({ nft, buyNFT }) => {
           w="100%" h="100%" objectFit="cover"
           transition="all 0.5s ease"
           filter="brightness(1.05) contrast(1.1)"
-          _hover={{ transform: "scale(1.08)" }}
+          _hover={{ }}
           onError={(e: React.SyntheticEvent<HTMLImageElement, Event>) => {
             (e.currentTarget as HTMLImageElement).src = '/fallback-nft.png';
           }}        />
@@ -205,7 +204,6 @@ const NFTCard: React.FC<NFTCardProps> = ({ nft, buyNFT }) => {
                 fontWeight="bold"
                 borderRadius="xl"
                 _hover={{
-                  transform: "translateY(-2px)",
                   boxShadow: `0 15px 35px rgba(0,65,106,0.6)`,
                 }}
               >

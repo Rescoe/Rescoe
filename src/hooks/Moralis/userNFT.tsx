@@ -297,9 +297,9 @@ export default function UserNFTFeed({ walletAddress }: { walletAddress: string }
             {normalizedFeed.map(nft => (
               <MotionBox
                 key={`${nft.token_address}-${nft.token_id}`}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                whileHover={{ scale: 1.02 }}
+               
+               
+               
                 onClick={() => router.push(getNFTLink(nft))}
                 cursor="pointer"
                 title={`Voir ${nft.isPoem ? 'poème' : 'œuvre'} → ${getNFTLink(nft)}`}
@@ -310,7 +310,7 @@ export default function UserNFTFeed({ walletAddress }: { walletAddress: string }
                 borderColor="whiteAlpha.300"
                 shadow="md"
                 minH="380px"
-                transition={{ duration: 0.3 }}
+               
               >
                 {nft.isPoem ? (
                   <Box

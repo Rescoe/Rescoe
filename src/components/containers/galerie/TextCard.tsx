@@ -82,7 +82,6 @@ const TextCard: React.FC<TextCardProps> = ({
       backdropFilter="blur(16px)"
       transition="all 0.3s ease"
       _hover={{
-        transform: "translateY(-6px)",
         boxShadow: "0 20px 64px rgba(238, 212, 132, 0.35)"
       }}
     >
@@ -145,7 +144,6 @@ const TextCard: React.FC<TextCardProps> = ({
             borderRadius="xl"
             boxShadow="0 8px 24px rgba(238, 212, 132, 0.3)"
             _hover={{
-              transform: "translateY(-2px)",
               boxShadow: "0 12px 32px rgba(238, 212, 132, 0.5)"
             }}
             onClick={(e) => handleBuy(nft.tokenIdsForSale![0].toString(), e)}

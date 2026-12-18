@@ -868,7 +868,7 @@ mb={4}
                           borderRadius="lg"
                           p={3}
                           cursor="pointer"
-                          _hover={{ borderColor: "brand.gold", transform: "scale(1.03)" }}
+                          _hover={{ borderColor: "brand.gold", }}
                           transition="all 0.2s"
                           onClick={() => {
                             setInsectResult(opt);

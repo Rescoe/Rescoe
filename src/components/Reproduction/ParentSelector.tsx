@@ -39,7 +39,7 @@ export const ParentSelector: React.FC<ParentSelectorProps> = ({
             opacity={token.tokenId === forbiddenId ? 0.5 : 1}
             onClick={() => handleClick(token)}
             transition="all 0.2s"
-            _hover={!disabled && token.tokenId !== forbiddenId ? { transform: "scale(1.02)" } : {}}
+            _hover={!disabled && token.tokenId !== forbiddenId ? { } : {}}
           >
             <Image
               src={token.image || "/fallback.png"}
