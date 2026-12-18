@@ -143,3 +143,15 @@ Pour ouvrir le site de recette depuis Rescoe/lab, node build.cjs --sepolia puis 
 ### Reste à éprouver avant l’ouverture
 
 Valider la répartition des ventes et les bénéficiaires définitifs. L’automatisme vérifié est une transaction du relais de test. Le service périodique et son financement restent à contrôler. Les images fictives ne représentent pas la charge du catalogue réel. Reproduction, éclosion, expiration et exceptions de quota vérifiées localement. Pas de burn réel. Les écrans historiques ne sont pas tous raccordés au profil 2027, notamment les anciens flux Moralis et le compte social. Le parcours de test couvre les contrats et la page dédiée. Aucune ouverture mainnet, publication du site, suppression ni migration générale. Prévoir une revue indépendante avant manipulation de valeur réelle.
+
+## Recette locale du parcours /adhesion · 18 décembre
+
+`lab/check-adhesion.cjs` (chaîne Ganache locale, site en développement, Chrome, portefeuille de test, aucun réseau public) parcourt `/adhesion` : connexion, rôle, nom, biographie, tirage de trois insectes, choix, CGU, puis **une seule transaction signée par l'adhérent**. Le relais a payé l'image (deux morceaux, finalisation, enregistrement). Résultat : token 0 payé, annuel, expiration à un an, insecte enregistré, `tokenURI` restituant le GIF (41 Ko) on-chain. Aucun appel Moralis.
+
+Corrections issues de cette recette :
+- `/adhesion` n'est plus redirigée vers `/saison` (qui n'offrait que des insectes fictifs).
+- La page lisait le stockage d'insectes V2 non configuré ; elle lit `NEXT_PUBLIC_INSECT_STORAGE_V3`.
+- `finalizeImage` du relais était plafonné à 500 000 gas : toute vraie image échouait (le contrat relit tout le GIF). Limite proportionnelle à la taille. Les essais précédents n'utilisaient qu'un GIF d'un pixel.
+- Le relais retombait sur des RPC publics de Base mainnet si son RPC échouait, y compris sur Sepolia ou en local. Les secours ne servent plus que sur mainnet, et chaque échec est journalisé.
+
+À décider par le propriétaire avant tout essai sur Base Sepolia ou mainnet : le relais refuse tant que `RESCOE_SPONSORSHIP` n'est pas à `enabled` (503 « sponsorship_paused »), exige `RELAYER_PK` financé (au moins 0,0005 ETH) et, en production, `WALLET_SESSION_SECRET` (32 caractères minimum) pour les sessions de portefeuille. Ces variables ne figurent pas dans `.env` local. Aucune n'a été modifiée.

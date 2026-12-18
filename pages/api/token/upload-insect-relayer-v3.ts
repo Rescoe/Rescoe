@@ -26,6 +26,7 @@ import gifProfiles from "@/data/gif_profiles_smart_colors.json";
 import fs from "fs";
 import path from "path";
 import crypto from "crypto";
+import { relayerRpcList } from "@/server/relayerRpc";
 import { enforceRateLimit } from "@/server/security/rateLimit";
 import { requireJsonBody, requireMethod, requireWalletSession, sendError } from "@/server/security/guards";
 import { boundedString, hasOwn } from "@/server/security/validators";
@@ -185,12 +186,6 @@ function buildAttrsFragment(insectKey: string, meta: InsectData): string {
 
 // ─── RPC helpers ─────────────────────────────────────────────────────────────
 
-function buildRpcList(primary?: string): string[] {
-  const candidates = [primary, "https://base.llamarpc.com", "https://1rpc.io/base", "https://mainnet.base.org"]
-    .filter(Boolean) as string[];
-  return candidates.filter((v, i, a) => a.indexOf(v) === i);
-}
-
 async function sendTx(
   rpcList: string[],
   relayerPk: string,
@@ -216,6 +211,7 @@ async function sendTx(
         return "already";
       }
       if (msg.includes("insufficient funds")) throw new Error(`INSUFFICIENT_FUNDS:${msg}`);
+      console.error(`[v3-relayer] ${label} échec sur ${hostOf(rpc)} : ${msg.slice(0, 160)}`);
       errors.push(`${hostOf(rpc)}: ${msg.slice(0, 80)}`);
     }
   }
@@ -268,8 +264,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   const lockKey = `insect-v3:${insectKey}`;
   if (!tryAcquire(lockKey)) return sendError(res, 409, "in_progress", "Upload déjà en cours pour cet insecte.");
 
-  const primaryRpc = process.env.RELAYER_RPC_URL ?? "https://mainnet.base.org";
-  const rpcList    = buildRpcList(primaryRpc);
+  const primaryRpc = process.env.RELAYER_RPC_URL ?? relayerRpcList(null)[0] ?? "https://mainnet.base.org";
+  const rpcList    = relayerRpcList(primaryRpc);
 
   try {
     const provider  = new JsonRpcProvider(primaryRpc);
@@ -330,12 +326,15 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         if (hash !== "already") txHashes.push(hash);
       }
 
-      // Finaliser l'image
+      // Finaliser l'image. Le contrat relit tous les morceaux pour vérifier l'empreinte
+      // (~66 gas/octet en lectures de stockage) : une limite fixe de 500 000 gas faisait échouer
+      // toute vraie image (un GIF de 31 Ko demande plusieurs millions). Le gas non utilisé est remboursé.
+      const finalizeGas = BigInt(Math.min(Math.ceil(imageDataUri.length * 120 + 500_000), 18_000_000));
       const finalizeHash = await sendTx(
         rpcList, relayerPk, storageAddress,
-        (c) => (c.finalizeImage as any)(imageHashBytes32, { gasLimit: 500_000n }),
+        (c) => (c.finalizeImage as any)(imageHashBytes32, { gasLimit: finalizeGas }),
         "finalizeImage",
-        500_000n
+        finalizeGas
       );
       if (finalizeHash !== "already") txHashes.push(finalizeHash);
     }
