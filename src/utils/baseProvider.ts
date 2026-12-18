@@ -1,3 +1,4 @@
+import { networkRpc, seasonChain } from "@/lib/season";
 /**
  * Providers de LECTURE côté navigateur : un seul par URL, réseau fixé.
  *
@@ -16,7 +17,7 @@
 import { JsonRpcProvider, Network } from "ethers";
 
 /** Base mainnet par défaut ; surchargeable pour un test sur un autre réseau. */
-const DEFAULT_CHAIN_ID = Number(process.env.NEXT_PUBLIC_CHAIN_ID || 8453);
+const DEFAULT_CHAIN_ID = seasonChain();
 
 /** RPC public utilisé si aucune URL n'est configurée (limité, sans garantie de service). */
 export const DEFAULT_PUBLIC_RPC = "https://base-rpc.publicnode.com";
@@ -25,7 +26,9 @@ const cache = new Map<string, JsonRpcProvider>();
 
 /** Provider de lecture partagé pour (url, chaîne). Sans URL, repli sur le RPC public. */
 export function getReadProvider(url?: string | null, chainId: number = DEFAULT_CHAIN_ID): JsonRpcProvider {
-  const rpc = (url ?? "").trim() || DEFAULT_PUBLIC_RPC;
+  const rpc = chainId === 1 ? (url || "https://ethereum-rpc.publicnode.com") : chainId === 8453
+    ? (url ?? "").trim() || process.env.NEXT_PUBLIC_BASE_RPC_URL || DEFAULT_PUBLIC_RPC
+    : networkRpc(chainId);
   const key = `${chainId}|${rpc}`;
   let provider = cache.get(key);
   if (!provider) {
@@ -38,5 +41,5 @@ export function getReadProvider(url?: string | null, chainId: number = DEFAULT_C
 
 /** Provider Base par défaut (RPC configuré dans NEXT_PUBLIC_URL_SERVER_MORALIS / NEXT_PUBLIC_BASE_RPC_URL). */
 export function getBaseProvider(): JsonRpcProvider {
-  return getReadProvider(process.env.NEXT_PUBLIC_URL_SERVER_MORALIS);
+  return getReadProvider(process.env.NEXT_PUBLIC_BASE_RPC_URL || process.env.NEXT_PUBLIC_URL_SERVER_MORALIS);
 }

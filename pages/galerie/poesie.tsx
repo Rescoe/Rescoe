@@ -1,3 +1,5 @@
+import {isSeason} from "@/lib/season";
+import Practice from "@/components/containers/home/Practice";
 /**
  * /galerie/poesie — Galerie des collections de poésie (ISR)
  *
@@ -37,7 +39,7 @@ const Poemes = ({
 }: InferGetStaticPropsType<typeof getStaticProps>) => {
   return (
     <Default pageName="Recueil de poèmes">
-      <Recueil initialCollections={initialCollections} />
+      {isSeason()?<><Practice kind="Poesie"/><details className="collection-index"><summary>Parcourir les collections</summary><Recueil initialCollections={initialCollections} /></details></>:<Recueil initialCollections={initialCollections} />}
     </Default>
   );
 };

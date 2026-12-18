@@ -61,13 +61,13 @@ return (
   <Box w="full" px={0} py={0}>
 
     <Text
-      as="h2"
+      as="h1" className="journal-title"
       textAlign="center"
       mb={10}
       fontSize={{ base: "2xl", md: "3xl" }}
       fontWeight="extrabold"
     >
-      Agenda et nouveautées
+      Agenda et nouveautés
     </Text>
 
     <AnimatePresence initial={false} mode="wait">

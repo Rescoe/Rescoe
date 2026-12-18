@@ -1,0 +1,114 @@
+.exhibition {
+  padding: clamp(2rem, 4vw, 4rem) 0;
+}
+.intro,
+.line,
+.exhibition aside {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.intro {
+  align-items: flex-end;
+  margin-bottom: clamp(1.7rem, 3vw, 3rem);
+}
+.exhibition h1,
+.exhibition h2 {
+  font:
+    normal clamp(4rem, 8vw, 7.5rem)/1 var(--display);
+  letter-spacing: -0.055em;
+}
+.exhibition h1 span {
+  color: var(--ember);
+}
+.exhibition h2 {
+  font-size: clamp(2rem, 3vw, 2.85rem);
+  letter-spacing: -0.04em;
+  margin: 0.48rem 0 1.15rem;
+}
+.kicker,
+.label {
+  font: 500 0.76rem/1.5 var(--mono);
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+.label {
+  margin-top: 1.35rem;
+  color: var(--quiet);
+}
+.intro > p {
+  max-width: 42ch;
+  line-height: 1.6;
+  padding-bottom: 0.4rem;
+}
+.works {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(18px, 2.4vw, 38px);
+}
+.works img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4/5;
+}
+
+
+.line {
+  border-top: 1px solid var(--rule);
+  padding: 1rem 0;
+  min-height: 4.9rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+.exhibition button {
+  background: var(--ink);
+  color: var(--paper);
+  padding: 0.75rem 1.14rem;
+  border-radius: 2px;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+.exhibition button:hover {
+  background: var(--accent);
+  color: white;
+}
+.exhibition button:disabled {
+  opacity: 0.55;
+}
+.exhibition a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.panel {
+  padding: 1.2rem;
+  background: var(--wash);
+  margin: 0.3rem 0 1rem;
+  font-size: 0.93rem;
+  overflow-wrap: anywhere;
+}
+.panel > * + * {
+  margin-top: 0.65rem;
+}
+.link,
+.exhibition aside {
+  color: var(--quiet);
+  font-size: 0.875rem;
+}
+.exhibition aside {
+  margin-top: 3rem;
+  padding: 1.25rem 0;
+  border-top: 1px solid var(--rule);
+}
+@media (max-width: 760px) {
+  .works {
+    grid-template-columns: 1fr;
+    gap: 3rem;
+  }
+  .exhibition {
+    max-width: 480px;
+    margin: auto;
+  }
+
+}

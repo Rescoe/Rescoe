@@ -104,7 +104,7 @@ const UniqueArtGalerie: React.FC<UniqueArtGalerieProps> = ({ initialCollections 
   const contractRESCOLLECTION = process.env.NEXT_PUBLIC_RESCOLLECTIONS_CONTRACT!;
   const FALLBACK_IMAGE = "/fallback-placeholder.png";
   const provider = useMemo(() => getReadProvider(process.env.NEXT_PUBLIC_URL_SERVER_MORALIS), []);
-  const contract = useMemo(() => new Contract(contractRESCOLLECTION, ABIRESCOLLECTION, provider), [provider]);
+  const contract = useMemo(() => contractRESCOLLECTION ? new Contract(contractRESCOLLECTION, ABIRESCOLLECTION, provider) : null, [provider, contractRESCOLLECTION]);
 
   // ✅ AJOUTÉ : variables dérivées pour la galerie
   const featured = collections.filter(c => c.isFeatured);
@@ -115,6 +115,7 @@ const UniqueArtGalerie: React.FC<UniqueArtGalerieProps> = ({ initialCollections 
   const fetchCollections = async () => {
     setIsLoading(true);
     try {
+      if(!contract) return;
       const total: number = await contract.getTotalCollectionsMinted();
       // Registre vide : getCollectionsPaginated(0, 0) revert « Start ID out of range » (ce n'est pas une
       // erreur, il n'y a simplement rien à afficher).
@@ -397,14 +398,14 @@ const UniqueArtGalerie: React.FC<UniqueArtGalerieProps> = ({ initialCollections 
       <Flex justify="space-between" mb={16} flexWrap="wrap" gap={4}>
         <Heading size="xl">Galerie</Heading>
         <Badge bg="brand.gold" color="brand.navy" fontSize="lg" p={3} borderRadius="lg">
-          {filtered.length} collections trouvées
+          {filtered.length} {filtered.length===1?"collection trouvée":"collections trouvées"}
         </Badge>
       </Flex>
 
       {/* Featured */}
       {featured.length > 0 && (
         <Box mb={20}>
-          <Heading size="lg" mb={8}>⭐ Collections mises en avant</Heading>
+          <Heading size="lg" mb={8}>Collections mises en avant</Heading>
           <SimpleGrid columns={gridCols} spacing={8}>
             {featured.map((collection) => (
               <CollectionCard

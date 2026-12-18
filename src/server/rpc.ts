@@ -1,3 +1,4 @@
+import { networkRpc, seasonChain } from "@/lib/season";
 /**
  * RPC Base (côté serveur) avec secours automatique.
  *
@@ -17,13 +18,15 @@
  */
 import { FallbackProvider, JsonRpcProvider, Network, type AbstractProvider } from "ethers";
 
-const BASE = Network.from(8453);
+const BASE = Network.from(seasonChain());
 
 /** Secours gratuits, testés le 2026-11-09 (lecture d'état et de journaux). */
 export const PUBLIC_FALLBACK_RPCS = ["https://base-rpc.publicnode.com", "https://base.drpc.org"];
 
 /** URLs RPC à essayer, dans l'ordre, sans doublon ni valeur invalide. */
 export function getRpcUrls(env: NodeJS.ProcessEnv = process.env): string[] {
+  const chain = seasonChain(env.NEXT_PUBLIC_CHAIN_ID);
+  if (chain !== 8453) return [networkRpc(chain)];
   const candidates = [
     env.BASE_RPC_URL,
     env.NEXT_PUBLIC_BASE_RPC_URL,

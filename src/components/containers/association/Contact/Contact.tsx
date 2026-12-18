@@ -122,25 +122,14 @@ const ContactPage: React.FC = () => {
   };
 
   return (
-    <Box minH="100vh" py={{ base: 8, md: 16 }} px={{ base: 4, md: 6 }}>
+    <Box className="contact-page" py={{ base: 8, md: 16 }}>
       <Container maxW="7xl">
         {/* Hero Association Art/Web3 */}
-        <VStack spacing={6} textAlign="center" mb={{ base: 10, md: 16 }}>
+        <VStack className="contact-title" spacing={6} align="start" textAlign="left" mb={{ base: 10, md: 16 }}>
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
-            <Badge
-              bg="brand.gold"
-              color="brand.navy"
-              mb={4}
-              px={4}
-              py={1}
-              borderRadius="full"
-              fontSize="sm"
-              fontWeight="bold"
-            >
-              Association Loi 1901 • Art Numérique & Web3
-            </Badge>
+            <div className="eyebrow">Association loi 1901　/　Contact</div>
             <Heading as="h1" size={{ base: "2xl", md: "4xl" }} fontWeight="extrabold" lineHeight={1.2}>
-              Contactez le Bureau RESCOE
+              Le bureau de RESCOE
             </Heading>
             <Text fontSize={{ base: "lg", md: "xl" }} maxW="lg" mx="auto" opacity={0.9} mt={4}>
               Association d'artistes dédiée à l'exploration générative, poétique et blockchain.
@@ -158,8 +147,8 @@ const ContactPage: React.FC = () => {
           */}
         </VStack>
 
-        <Grid templateColumns={{ base: "1fr", lg: "1fr 1fr" }} gap={{ base: 8, md: 16 }} mb={{ base: 12, md: 20 }}>
-          {/* Coordonnées Bureau */}
+        <Grid templateColumns="minmax(0,1fr)" gap={{ base: 8, md: 16 }} mb={{ base: 12, md: 20 }}>
+          <div className="channels"><a href="https://www.instagram.com/r_e_s_c_o_e/">Instagram ↗</a><a href="https://bsky.app/profile/rescoe.bsky.social">Bluesky ↗</a></div>
           <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.6, delay: 0.2 }}>
             <Box>
               <Heading as="h2" size="2xl" mb={8} textAlign={{ base: "center", lg: "left" }}>

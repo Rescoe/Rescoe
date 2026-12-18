@@ -32,7 +32,6 @@ function extractCID(uri: string): string | null {
 function serverIPFS(uri: string): string | null {
   const cid = extractCID(uri);
   if (cid) return `https://ipfs.io/ipfs/${cid}`;
-  if (uri.startsWith("http")) return uri;
   return null;
 }
 
@@ -78,8 +77,7 @@ export default async function handler(
   }
 
   const contractAddress = process.env.NEXT_PUBLIC_RESCOE_ADHERENTS!;
-  const rpcUrl = process.env.NEXT_PUBLIC_URL_SERVER_MORALIS!;
-  if (!contractAddress || !rpcUrl) {
+  if (!contractAddress) {
     return res.status(500).json({ error: "Missing env vars" });
   }
 
@@ -157,7 +155,7 @@ export default async function handler(
         const ipfsUrl = serverIPFS(tokenURI);
         if (ipfsUrl) {
           try {
-            const r = await fetch(ipfsUrl, { signal: AbortSignal.timeout(8000) });
+            const r = await fetch(ipfsUrl, { redirect: "error", signal: AbortSignal.timeout(8000) });
             if (r.ok) {
               const meta = await r.json();
               image         = browserIPFS(String(meta?.image ?? ""));

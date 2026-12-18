@@ -1,8 +1,10 @@
+import { seasonChain } from "@/lib/season";
+import { checkedPrice, priceKey, priceAbi } from "@/lib/membershipPrice";
 import { getReadProvider } from "@/utils/baseProvider";
 // src/pages/Adhesion/RoleBasedNFTPage.tsx
 import { useState, useEffect } from "react";
 import Web3 from "web3";
-import { JsonRpcProvider, Contract, BigNumberish } from "ethers";
+import { JsonRpcProvider, Contract, formatEther, BrowserProvider } from "ethers";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/router";
 import {
@@ -44,9 +46,11 @@ import { WarningIcon, LockIcon } from '@chakra-ui/icons';  // ✅ AJOUT ICI
 import ABI from "@/components/ABI/ABIAdhesion.json";
 import useEthToEur from "@/hooks/useEuro";
 import { useAuth } from "@/utils/authContext";
+import { useWalletFetch, jsonPost } from "@/hooks/useWalletFetch";
 
 const RoleBasedNFTPage = () => {
   const { address: account, web3, isAuthenticated, isLoading } = useAuth();
+  const walletFetch = useWalletFetch();
   const router = useRouter();
   const { convertEthToEur, loading: loadingEthPrice } = useEthToEur();
   const { isOpen, onToggle } = useDisclosure();
@@ -57,9 +61,7 @@ const RoleBasedNFTPage = () => {
   const [name, setName] = useState<string>("");
   const [bio, setBio] = useState<string>("");
 
-  const [mintPrice, setMintPrice] = useState<number>(0); // prix de base (annual manuel) en ETH
-  const [baseEvolve, setBaseEvolve] = useState<[number, number, number] | null>(null);
-  const [requiredPriceEth, setRequiredPriceEth] = useState<number>(0);
+  const [prices,setPrices] = useState<Record<string,bigint> | null>(null);
   const [priceEur, setEuroPrice] = useState<number>(0);
 
   const [isAnnual, setIsAnnual] = useState<boolean>(true);
@@ -117,6 +119,7 @@ const RoleBasedNFTPage = () => {
 
     const checkNetworkAndId = async () => {
       const chainId = await web3.eth.getChainId();
+      if(BigInt(chainId)!==BigInt(seasonChain())) throw Error("Réseau incorrect");
      //console.log("chainId : ", chainId);
 
       const contract = new web3.eth.Contract(ABI as any, contractAddress);
@@ -144,73 +147,28 @@ const RoleBasedNFTPage = () => {
       setNftId(Number(totalMinted).toString());
     };
 
-    if (loadingEthPrice) return;
-    else{
-    fetchPrices();
-    }
-    checkNetworkAndId();
-  }, [account, web3, contractAddress, isLoading, loadingEthPrice]);
+    let live=true;
+    setPrices(null);
+    const contract = new Contract(contractAddress, priceAbi, getReadProvider(process.env.NEXT_PUBLIC_URL_SERVER_MORALIS));
+    Promise.all([contract.trialPrice(),contract.annualPrice(),contract.autoPrice(),checkNetworkAndId()])
+      .then(([trialPrice,annualPrice,autoPrice])=>{if(live)setPrices({trialPrice,annualPrice,autoPrice})})
+      .catch(()=>{if(live)setPrices(null)});
+    return ()=>{live=false};
+  }, [account, web3, contractAddress, isLoading]);
 
+  function recomputeRequiredPrice(annual:boolean, auto:boolean){
+    setIsAnnual(annual);
+    setAutoEvolve(annual && auto);
+  }
 
-  const fetchPrices = async () => {
-    try {
-      const provider = getReadProvider(process.env.NEXT_PUBLIC_URL_SERVER_MORALIS);
-      const contract = new Contract(contractAddress, ABI, provider);
-
-      const mintPriceWei: BigNumberish = await contract.mintPrice();
-      const mintPriceEth = Number(mintPriceWei) / 1e18;
-
-      const p0 = Number(await contract.baseEvolvePrice(0)) / 1e18;
-      const p1 = Number(await contract.baseEvolvePrice(1)) / 1e18;
-      const p2 = Number(await contract.baseEvolvePrice(2)) / 1e18;
-
-      setMintPrice(mintPriceEth);
-      setBaseEvolve([p0, p1, p2]);
-
-      // Par défaut : adhésion annuelle sans auto-evolve
-      const required = mintPriceEth;
-      setRequiredPriceEth(required);
-      const eur = await convertEthToEur(required);
-      setEuroPrice(eur ?? 0);
-    } catch (error) {
-      console.error("Erreur lors de la récupération des prix:", error);
-    }
-  };
-
-  const recomputeRequiredPrice = async (
-    nextIsAnnual: boolean,
-    nextAutoEvolve: boolean
-  ) => {
-    if (!baseEvolve) return;
-
-    let required = 0;
-    let autoFlag = nextAutoEvolve;
-
-    if (!nextIsAnnual) {
-      // Essai court manuel : mintPrice / 10, sans auto-evolve
-      required = mintPrice / 2;
-      autoFlag = false;
-    } else {
-      if (nextAutoEvolve) {
-        //const autoPremium = baseEvolve[0] + baseEvolve[1] + baseEvolve[2];
-
-        required = mintPrice;// + autoPremium;
-      } else {
-        required = mintPrice;
-      }
-    }
-
-    setIsAnnual(nextIsAnnual);
-    setAutoEvolve(autoFlag);
-    setRequiredPriceEth(required);
-
-    try {
-      const eur = await convertEthToEur(required);
-      setEuroPrice(eur ?? 0);
-    } catch (e) {
-      console.error("Erreur conversion EUR:", e);
-    }
-  };
+  const mode = priceKey(isAnnual,autoEvolve);
+  const quote = prices?.[mode] ?? null;
+  useEffect(() => {
+    let live=true;
+    setEuroPrice(0);
+    if(quote) void Promise.resolve(convertEthToEur(Number(formatEther(quote)))).then(v=>{if(live)setEuroPrice(v??0)}).catch(()=>{});
+    return ()=>{live=false};
+  },[quote,loadingEthPrice]);
 
 // ── Génère 3 options d'insectes (reroll 0, 1, 2) — l'utilisateur choisit ────
 //
@@ -243,7 +201,9 @@ const generateInsect = async () => {
       }
     }
 
-    const insectStorageAddress = process.env.NEXT_PUBLIC_INSECT_STORAGE as string;
+    // Le relais écrit dans le stockage V3 : c'est lui qu'il faut interroger (l'ancien V2 n'est plus configuré).
+    const insectStorageAddress = (process.env.NEXT_PUBLIC_INSECT_STORAGE_V3 ||
+      process.env.NEXT_PUBLIC_INSECT_STORAGE) as string;
     const HAS_IMAGE_ABI = [{
       inputs: [{ internalType: "string", name: "insectKey", type: "string" }],
       name: "hasInsectImage",
@@ -302,16 +262,12 @@ const uploadInsectViaRelayer = async (): Promise<boolean> => {
 
   setIsUploadingInsect(true);
   try {
-    const res = await fetch("/api/token/upload-insect-relayer-v3", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ insectKey: insectResult.insectName }),
-    });
+    const res = await walletFetch("/api/token/upload-insect-relayer-v3", jsonPost({ insectKey: insectResult.insectName }));
 
     const data = await res.json();
 
     if (!res.ok) {
-      throw new Error(data.error ?? `HTTP ${res.status}`);
+      throw new Error(data.message ?? data.error ?? `HTTP ${res.status}`);
     }
 
     // "uploaded" ou "exists" → dans les deux cas l'image est on-chain
@@ -342,6 +298,9 @@ const handleAdhere = async () => {
   try {
     setIsProcessing(true);
 
+    const rates = new Contract(contractAddress, priceAbi, new BrowserProvider(web3.currentProvider as any));
+    const verify = async () => checkedPrice(BigInt(await web3.eth.getChainId()), quote, await rates[mode]());
+    const priceInWei = await verify();
     // ── Étape 1 : stocker l'image on-chain via le relayer (sans MetaMask) ────
     // Le serveur exécute contributeInsectMeta avec son propre wallet.
     // L'adhérent ne paie pas le gas d'upload — seulement le mint.
@@ -352,13 +311,13 @@ const handleAdhere = async () => {
 
     // ── Étape 2 : mint ───────────────────────────────────────────────────────
     const contract  = new web3.eth.Contract(ABI as any, contractAddress);
-    const priceInWei = web3.utils.toWei(requiredPriceEth.toString(), "ether");
+
     const gasPrice  = await web3.eth.getGasPrice();
     const roleValue = roleMapping[selectedRole as RoleKey];
 
     // Nouvelle signature : insectKey, displayName, insectFamily, role, name, bio, isAnnual, autoEvolveChoice
     // L'image est stockée on-chain dans le contrat (setInsectImage) — zéro URI en paramètre.
-    await contract.methods
+    const mint = contract.methods
       .safeMint(
         insectResult.insectName,   // insectKey → clé du mapping _insectImages
         insectResult.displayName,  // displayName → stocké par token
@@ -368,8 +327,10 @@ const handleAdhere = async () => {
         bio,
         isAnnual,
         autoEvolve
-      )
-      .send({
+      );
+    await verify();
+    await mint.call({from:account, value:priceInWei});
+    await mint.send({
         from: account,
         value: priceInWei,
         gasPrice: gasPrice.toString(),
@@ -594,13 +555,6 @@ const handleAdhere = async () => {
     }
   };
 */
-  // ✅ CALCUL autoPremium pour évolution automatique
-  const autoPremiumEth = baseEvolve
-    ? baseEvolve.reduce((sum, price) => sum + price, 0)
-    : 0;
-
-
-
   return (
     <Box p={5} textAlign="center">
       <Box p={5} borderRadius="lg" boxShadow="md" mb={4} maxWidth="800px" mx="auto">
@@ -839,7 +793,7 @@ mb={4}
                 >
                   <Stack direction="row" spacing={6}>
                     <Radio value="trial">
-                      <Text fontSize="sm">🧪 Essai découverte <Text as="span" fontSize="xs">(prix / 2)</Text></Text>
+                      <Text fontSize="sm">🧪 Essai découverte <Text as="span" fontSize="xs">(tarif du contrat)</Text></Text>
                     </Radio>
                     <Radio value="annual">
                       <Text fontSize="sm">📆 Annuel complet <Text as="span" fontSize="xs">(365 jours)</Text></Text>
@@ -856,7 +810,7 @@ mb={4}
                 >
                   🚀 Activer l’évolution automatique
                   <Text as="span" fontSize="sm" ml={2}>
-                    (+ {autoPremiumEth.toFixed(4)} ETH)
+                    {prices && "("+formatEther(prices.autoPrice)+" ETH au total)"}
                   </Text>
                 </Checkbox>
               </FormControl>
@@ -979,7 +933,7 @@ mb={4}
               {/* PRIX AFFICHÉ */}
               <Box p={4} borderRadius="lg" mb={6}>
                 <Text fontSize="lg" fontWeight="bold" mb={1}>
-                  💰 {requiredPriceEth.toFixed(4)} ETH (~{priceEur.toFixed(2)} €)
+                  {quote ? formatEther(quote)+" ETH hors frais réseau" : "Tarif indisponible. Vérifiez le réseau Base."} {quote && priceEur > 0 ? "(≈ "+priceEur.toFixed(2)+" €)" : ""}
                 </Text>
               </Box>
 
@@ -992,7 +946,7 @@ mb={4}
                   isLoading={isProcessing || isUploadingInsect}
                   loadingText={isUploadingInsect ? "🖼️ Enregistrement image…" : "🔨 Mint en cours…"}
                   isDisabled={
-                    !selectedRole || !name || !bio || mintRestant <= 0 || !insectResult
+                    !quote || !selectedRole || !name || !bio || mintRestant <= 0 || !insectResult
                   }
                 >
                   {mintRestant > 1

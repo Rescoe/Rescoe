@@ -22,7 +22,9 @@ export default class AppErrorBoundary extends React.Component<{ children: React.
 
   private reset = () => {
     try {
-      sessionStorage.clear();
+      for(const key of Object.keys(sessionStorage)) {
+        if(key.startsWith("insect_data_"))sessionStorage.removeItem(key);
+      }
     } catch {
       /* stockage indisponible : on recharge quand même */
     }
@@ -36,8 +38,7 @@ export default class AppErrorBoundary extends React.Component<{ children: React.
         <VStack spacing={4} textAlign="center" maxW="480px">
           <Heading size="md">Un problème est survenu</Heading>
           <Text>
-            Cette page n'a pas pu s'afficher correctement. Les données sont en sécurité sur la blockchain :
-            il s'agit d'un souci d'affichage ou de connexion au réseau, souvent temporaire.
+            Impossible d’afficher cette page. Vérifiez votre connexion ou rechargez-la.
           </Text>
           <Button onClick={this.reset}>Réessayer</Button>
         </VStack>

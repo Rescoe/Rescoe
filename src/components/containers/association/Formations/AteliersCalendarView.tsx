@@ -96,10 +96,10 @@ const { data: adherentData, loading: loadingAdherent, error: adherentError } = u
 
 // juste après les imports
 const TYPE_COLORS: Record<string, string> = {
-  atelier: "#22C55E",     // vert
-  appel: "#EAB308",       // jaune
-  defi: "#3B82F6",        // bleu
-  evenement: "#F97316",   // orange
+  atelier: "#378060",     // vert
+  appel: "#af3d25",       // jaune
+  defi: "#82726c",        // bleu
+  evenement: "#db6144",   // orange
   default: "#94A3B8"      // gris clair
 };
 
@@ -127,7 +127,7 @@ function getLocalDateKeyFromDate(date: Date) {
 const renderDayEvents = () => {
   // Si pas de date, on n'affiche rien
   const dateToShow = selectedDate || today;
-  if (!dateToShow) return <Text color="#777">Sélectionne une date dans le calendrier pour voir les ateliers du jour.</Text>;
+  if (!dateToShow) return <Text color="var(--quiet)">Sélectionne une date dans le calendrier pour voir les ateliers du jour.</Text>;
 
   const todayKey = getLocalDateKey(today.toISOString());
   const dateToShowKey = selectedDate ? getLocalDateKey(selectedDate.toISOString()) : todayKey;
@@ -144,7 +144,7 @@ const renderDayEvents = () => {
     })
     .sort((a: any, b: any) => (a.rules.datetime ? new Date(a.rules.datetime).getTime() : 0) - (b.rules.datetime ? new Date(b.rules.datetime).getTime() : 0));
 
-  if (dayEvents.length === 0) return <Text color="#999">Aucun atelier ce jour-là.</Text>;
+  if (dayEvents.length === 0) return <Text color="var(--quiet)">Aucun atelier ce jour-là.</Text>;
 
   return dayEvents.map((entry: any) => {
     const { raw: msg, rules, cfg } = entry;
@@ -176,7 +176,7 @@ const renderDayEvents = () => {
         borderColor={typeColor}
         overflow="hidden"
         mb={4}
-        bg={isFuture ? "#" : "#2d2d2d"}
+        bg={isFuture ? "var(--paper)" : "var(--wash)"}
         _hover={{ transform: "scale(1.01)", transition: "0.2s" }}
       >
         <Box w="6px" mb={4} />
@@ -195,7 +195,7 @@ const renderDayEvents = () => {
               </Box>
 
               <VStack align="flex-end" spacing={0} display={{ base: "block", md: "flex" }} alignItems={{ md: "flex-end" }}>
-                <Text fontSize="sm" color="#cfecec">
+                <Text fontSize="sm" color="var(--quiet)">
                   {rules.datetime ? new Date(rules.datetime).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "Heure non définie"}
                 </Text>
                 <NextLink href={`/u/${addr}`} passHref>
@@ -211,7 +211,7 @@ const renderDayEvents = () => {
             </Flex>
           </Flex>
 
-          <Box bg="#012" borderRadius={6} p={2} fontSize="xs" color="#9ed">
+          <Box bg="var(--paper)" borderRadius={6} p={2} fontSize="xs" color="var(--quiet)">
             <pre style={{ whiteSpace: "pre-wrap" }}>{msg.content}</pre>
           </Box>
 
@@ -276,7 +276,7 @@ const renderDayEvents = () => {
           </Collapse>
 
           <Flex gap={3} alignItems="center">
-            <Button size="sm" colorScheme="teal" onClick={() => mintAtelierTicket(entry)} isLoading={mintingIds.includes(msg.id)}>
+            <Button size="sm" colorScheme="red" onClick={() => mintAtelierTicket(entry)} isLoading={mintingIds.includes(msg.id)}>
               Réserver
             </Button>
             <Divider orientation="vertical" h="20px" borderColor="whiteAlpha.300" />
@@ -323,7 +323,7 @@ const { ethPrice, loading: ethLoading, error: ethError } = useEthToEur();
     gap={4} // espace entre les éléments
   >
     {/* Titre principal */}
-    <Heading fontSize={['xl', '2xl']}>Ateliers & Formations</Heading>
+    <Heading as="h1" className="journal-title">Ateliers et formations</Heading>
 
     {/* Date sélectionnée + nombre d’ateliers */}
     <Box textAlign={['center', 'center']}>
@@ -332,7 +332,7 @@ const { ethPrice, loading: ethLoading, error: ethError } = useEthToEur();
           ? selectedDate.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })
           : today.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}
       </Heading>
-      <Text fontSize="sm" color="#99b">
+      <Text fontSize="sm" color="var(--quiet)">
         {(() => {
           const dateToShow = selectedDate || today;
           const key = getLocalDateKeyFromDate(dateToShow);
@@ -363,7 +363,7 @@ const { ethPrice, loading: ethLoading, error: ethError } = useEthToEur();
           {/* Calendrier */}
           <Box
             flex="2"
-            border="1px solid #2c7a7b"
+            border="1px solid var(--rule)"
             borderRadius={8}
             p={3}
             width="100%" // s'assure prise pleine largeur sur mobile
@@ -426,7 +426,7 @@ const { ethPrice, loading: ethLoading, error: ethError } = useEthToEur();
                     borderRadius={4}
                     cursor="pointer"
                     onClick={() => setSelectedDate(new Date(d))}
-                    _hover={{ bg: "#014241" }}
+                    _hover={{ bg: "var(--wash)" }}
                   >
                     <Text fontSize="xs">{d.getDate()}</Text>
                     {events.slice(0, 4).map((ev: any, i: number) => {
@@ -477,7 +477,7 @@ const { ethPrice, loading: ethLoading, error: ethError } = useEthToEur();
               ).map(({ type, color }) => (
                 <HStack key={type} spacing={2}>
                   <Box w={3} h={3} borderRadius="50%" bg={color} />
-                  <Text fontSize="xs" color="#cfecec">{type}</Text>
+                  <Text fontSize="xs" color="var(--quiet)">{type}</Text>
                 </HStack>
               ))}
             </Stack>

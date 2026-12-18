@@ -1,3 +1,5 @@
+import { archiveMetadata } from '@/server/seasonArchive';
+import { collectionRow, isSeason, registryReads } from "@/lib/season";
 /**
  * /api/data/collections — Collections publiques + œuvres + poèmes
  *
@@ -37,7 +39,6 @@ function extractCID(uri: string): string | null {
 function serverIPFS(uri: string): string | null {
   const cid = extractCID(uri);
   if (cid) return `https://ipfs.io/ipfs/${cid}`;
-  if (uri.startsWith("http")) return uri;
   return null;
 }
 
@@ -51,9 +52,10 @@ function browserIPFS(uri: string): string {
 
 async function fetchIPFSJson(uri: string): Promise<Record<string, unknown> | null> {
   try {
+    if(uri.startsWith("data:application/json;base64,"))return JSON.parse(Buffer.from(uri.split(",")[1],"base64").toString("utf8"));
     const url = serverIPFS(uri);
     if (!url) return null;
-    const res = await fetch(url, { signal: AbortSignal.timeout(8000) });
+    const res = await fetch(url, { redirect: "error", signal: AbortSignal.timeout(8000) });
     if (!res.ok) return null;
     return await res.json();
   } catch {
@@ -97,7 +99,7 @@ interface ApiPayload {
 // ─── Cache serveur module-level ──────────────────────────────────────────────
 
 let serverCache: { data: ApiPayload; ts: number } | null = null;
-const CACHE_TTL_MS = 60 * 60 * 1000;
+const CACHE_TTL_MS = isSeason()?10000:60 * 60 * 1000;
 
 /** Réinitialise le cache serveur de cette instance (voir /api/revalidate). */
 export function resetCache(): void {
@@ -115,13 +117,15 @@ async function fetchArtNFTs(
   }
   try {
     const artContract = new ethers.Contract(contractAddress, ABI_ART, provider);
-    const tokenIds: bigint[] = await artContract.getTokenPaginated(0, 19);
+    const tokenIds: bigint[] = isSeason()
+      ? Array.from({length: Math.min(20, Number(await new ethers.Contract(contractAddress, ["function totalSupply() view returns(uint256)"], provider).totalSupply()))}, (_,i) => BigInt(i+1))
+      : await artContract.getTokenPaginated(0, 19);
 
     const results = await Promise.allSettled(
       tokenIds.map(async (tokenId): Promise<NftData | null> => {
         try {
           const tokenURI: string = await artContract.tokenURI(tokenId);
-          const meta = await fetchIPFSJson(tokenURI);
+          const meta = isSeason() && tokenURI.startsWith("rescoe:1:") ? await archiveMetadata(tokenURI,provider) : await fetchIPFSJson(tokenURI);
           if (!meta) return null;
           return {
             id: tokenId.toString(),
@@ -165,13 +169,13 @@ async function fetchPoems(
       Array.from({ length: max }, (_, i) => i).map(
         async (id): Promise<HaikuData | null> => {
           try {
-            const data: unknown[] = await haikuContract.getTokenFullDetails(id);
-            const poemText = data.map((t) => String(t));
-            while (poemText.length < 8) poemText.push(`Ligne ${poemText.length + 1}`);
+            const token = isSeason() ? await haikuContract.haikuIdToTokenId(id) : id;
+            const data: unknown[] = await haikuContract.getTokenFullDetails(token);
+            const poemText = data.map(value => String(value ?? ""));
             return {
               poemText,
               mintContractAddress: contractAddress,
-              uniqueIdAssociated: id.toString(),
+              uniqueIdAssociated: token.toString(),
             };
           } catch {
             return null;
@@ -198,7 +202,7 @@ function setCacheHeaders(res: NextApiResponse, xCache: string, short = false) {
     "CDN-Cache-Control",
     short
       ? "public, max-age=60, stale-while-revalidate=600"
-      : "public, max-age=3600, stale-while-revalidate=86400"
+      : isSeason()?"no-store":"public, max-age=3600, stale-while-revalidate=86400"
   );
   res.setHeader("X-Cache", xCache);
 }
@@ -220,14 +224,14 @@ export default async function handler(
   }
 
   const registryAddress = process.env.NEXT_PUBLIC_RESCOLLECTIONS_CONTRACT!;
-  const rpcUrl = process.env.NEXT_PUBLIC_URL_SERVER_MORALIS!;
 
-  if (!registryAddress || !rpcUrl) {
+
+  if (!registryAddress) {
     return res.status(500).json({ error: "Missing env vars" });
   }
 
   const provider = getServerProvider();
-  const registry = new ethers.Contract(registryAddress, ABIRESCOLLECTION, provider);
+  const registry = new ethers.Contract(registryAddress, isSeason() ? registryReads : ABIRESCOLLECTION, provider);
 
   try {
     // 2. Récupère le registre des collections (2 appels)
@@ -242,10 +246,10 @@ export default async function handler(
       return res.status(200).json(empty);
     }
 
-    const paginated: unknown[][] = await registry.getCollectionsPaginated(0, total);
+    const paginated: unknown[][] = (await registry.getCollectionsPaginated(0, total)).map((row: unknown[]) => collectionRow(row, isSeason()));
 
     // 3. Filtre les collections featured et les hydrate en parallèle
-    const featured = paginated.filter((tuple) => tuple && tuple[6]);
+    const featured = paginated.filter((tuple) => tuple && tuple[5] && tuple[6]);
 
     const collections = (
       await Promise.allSettled(
@@ -262,15 +266,15 @@ export default async function handler(
             const isFeatured = Boolean(tuple[6]);
 
             // Metadata IPFS de la collection
-            const uri: string = await registry.getCollectionURI(tuple[0]);
+            const uri: string = isSeason() ? "" : await registry.getCollectionURI(tuple[0]).catch(()=>"");
             const meta = await fetchIPFSJson(uri);
-            const imageUrl = browserIPFS(String(meta?.image || ""));
+            const imageUrl = isSeason() ? await registry.getCollectionImage(id).catch(() => "") : browserIPFS(String(meta?.image || ""));
 
             // Œuvres selon le type
             let nfts: NftData[] = [];
             let haikus: HaikuData[] = [];
 
-            if (collectionType === "Art") {
+            if (collectionType === "Art" || (isSeason() && collectionType === "Generative")) {
               nfts = await fetchArtNFTs(mintContractAddress, provider);
             } else if (collectionType === "Poesie") {
               haikus = await fetchPoems(mintContractAddress, provider);

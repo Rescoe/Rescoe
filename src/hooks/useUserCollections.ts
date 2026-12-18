@@ -23,9 +23,10 @@ export function useUserCollections(userAddress?: string) {
     const fetchCollections = async () => {
       setIsLoading(true);
       const provider = getReadProvider(process.env.NEXT_PUBLIC_URL_SERVER_MORALIS as string);
-      const contract = new Contract(contractRESCOLLECTION, ABIRESCOLLECTION, provider);
 
       try {
+        if (!contractRESCOLLECTION) return;
+        const contract = new Contract(contractRESCOLLECTION, ABIRESCOLLECTION, provider);
         const collectionsPaginated = await contract.getCollectionsByUser(userAddress);
 
         const collectionsData: CollectionData[] = await Promise.all(
@@ -39,7 +40,8 @@ export function useUserCollections(userAddress?: string) {
               return { id: id.toString(), name, imageUrl: metadata.image };
             }
 
-            const response = await fetch(`/api/proxyPinata_Oeuvres?ipfsHash=${uri.split("/").pop()}`);
+            const response = await fetch(`/api/metadata/${encodeURIComponent(uri.split("/").pop() || "")}`);
+            if (!response.ok) return { id: id.toString(), name, imageUrl: "" };
             const metadata = await response.json();
             safeSetJson(uri, metadata);
 

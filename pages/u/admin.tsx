@@ -1,3 +1,6 @@
+import {isSeason} from "@/lib/season";
+import dynamic from "next/dynamic";
+const Space = dynamic(() => import("@/components/containers/dashboard/Space"));
 import { Default } from 'components/layouts/Default';
 import React, { useEffect, useState } from 'react';
 import AdminPage from '../../src/components/containers/dashboard/Admin';
@@ -66,4 +69,4 @@ const Admin = () => {
     );
 };
 
-export default Admin;
+export default isSeason() ? function SeasonPage(){return <Space view="admin" />} : Admin;

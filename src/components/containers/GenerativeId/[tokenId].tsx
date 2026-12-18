@@ -41,7 +41,7 @@ const TokenPage: React.FC = () => {
           const web3Instance = new Web3(detectedProvider);
           setProvider(detectedProvider);
           setWeb3(web3Instance);
-          const userAccounts: string[] = await detectedProvider.request({ method: "eth_requestAccounts" });
+          const userAccounts: string[] = await detectedProvider.request({ method: "eth_accounts" });
           setAccounts(userAccounts);
         } else {
           console.error("MetaMask not detected");
@@ -103,8 +103,9 @@ const TokenPage: React.FC = () => {
                 // Récupérer les métadonnées de l'IPFS
         const IndexLoad = "https://ipfs.io/ipfs/" + CIID + "/index.html";
         //console.log(IndexLoad);
-        const res = await fetch(`/api/proxyPinata_Oeuvres?ipfsHash=${uri.split('/').pop()}`);
-        const data = await res.json();
+        const cid=String(uri).split("/").pop() ?? "";
+        const res=await fetch("/api/metadata/"+encodeURIComponent(cid));
+        const data=res.ok ? await res.json() : {name:"Œuvre "+tokenId,description:"Métadonnées indisponibles"};
 
         const owner: string = fullDetails[0];
         const collectionId: bigint = fullDetails[5];
@@ -186,6 +187,7 @@ const TokenPage: React.FC = () => {
       {/* Afficher l'iframe uniquement si l'URL est définie */}
       {nftData.image && (
         <iframe
+          sandbox="allow-scripts" referrerPolicy="no-referrer"
           src={nftData.image} // L'URL de l'index.html depuis IPFS
           width="100%"
           height="500px"

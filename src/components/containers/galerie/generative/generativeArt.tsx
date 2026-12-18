@@ -39,11 +39,13 @@ const UniqueGenerativeArtGallery: React.FC = () => {
 
   const contractRESCOLLECTION = process.env.NEXT_PUBLIC_RESCOLLECTIONS_CONTRACT!;
   const provider = getReadProvider(process.env.NEXT_PUBLIC_URL_SERVER_MORALIS);
-  const contract = new Contract(contractRESCOLLECTION, ABIRESCOLLECTION, provider);
+
 
   const fetchCollections = async () => {
     setIsLoading(true);
     try {
+      if (!ethers.isAddress(contractRESCOLLECTION)) return;
+      const contract = new Contract(contractRESCOLLECTION, ABIRESCOLLECTION, provider);
       const total: number = await contract.getTotalCollectionsMinted();
       // Registre vide : getCollectionsPaginated(0, 0) revert « Start ID out of range » (ce n'est pas une
       // erreur, il n'y a simplement rien à afficher).
@@ -104,11 +106,11 @@ const UniqueGenerativeArtGallery: React.FC = () => {
             const [owner, mintDate, currentPrice, forSale, priceHistory, collectionId, tokenURI] = fullDetails;
 
             const cachedMetadata = localStorage.getItem(tokenURI);
-            const metadata = cachedMetadata
-              ? JSON.parse(cachedMetadata)
-              : await (await fetch(`/api/proxyPinata_Oeuvres?ipfsHash=${tokenURI.split('/').pop()}`)).json();
-
-            if (!cachedMetadata) {
+            let metadata = cachedMetadata ? JSON.parse(cachedMetadata) : null;
+            if (!metadata) {
+              const response = await fetch(`/api/metadata/${encodeURIComponent(tokenURI.split("/").pop() || "")}`);
+              if (!response.ok) throw Error("Metadata unavailable");
+              metadata = await response.json();
               safeSetJson(tokenURI, metadata);
             }
 
@@ -257,7 +259,7 @@ const UniqueGenerativeArtGallery: React.FC = () => {
                               width="100%"
                               height="100%"
                               style={{ border: "none", backgroundColor: "#f9f9f9" }}
-                              sandbox="allow-scripts allow-same-origin"
+                              sandbox="allow-scripts" referrerPolicy="no-referrer"
                             />
                           </Box>
                         ) : (

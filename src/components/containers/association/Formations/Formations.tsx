@@ -62,21 +62,21 @@ const {
 } = useAteliersData();
 
 return (
-  <Box mt={6}>
+  <Box className="calendar-sheet" mt={6}>
     {/* --- Vue calendrier --- */}
     <AteliersCalendarView />
 
     {/* --- Bouton pour afficher/masquer les anciens ateliers --- */}
     <VStack justify="center" my={6}>
       <Button
-        colorScheme="teal"
+        colorScheme="red"
         variant="solid"
         onClick={() => setShowPast((prev) => !prev)}
       >
         {showPast ? "Masquer les anciens ateliers" : "Afficher les anciens ateliers"}
       </Button>
       <Button
-        colorScheme="teal"
+        colorScheme="red"
         variant="solid"
         onClick={() => setShowAll((prev) => !prev)}
       >
@@ -106,11 +106,10 @@ return (
             <Flex
               key={msg.id}
               border="1px solid #333"
-              borderRadius="12px"
+              borderRadius="0"
               overflow="hidden"
               mb={4}
-              bg="#023537"
-              color="#fff"
+              bg="var(--wash)" color="var(--ink)"
               flexDir="column"
             >
               <Box w="100%" p={4}>
@@ -119,7 +118,7 @@ return (
                     <Text fontWeight="bold" fontSize="lg">
                       {rules.title || cfg?.title || "Atelier sans titre"}
                     </Text>
-                    <Text fontSize="sm" color="#a7d7d7">
+                    <Text fontSize="sm" color="var(--quiet)">
                       {entry.hashtag || cfg?.label}
                     </Text>
                     {cfg?.type && (
@@ -134,12 +133,12 @@ return (
                     )}
                   </Box>
                   <Box textAlign="right">
-                    <Text fontSize="sm" color="#cfecec">
+                    <Text fontSize="sm" color="var(--quiet)">
                       {rules.datetime
                         ? rules.datetime.toLocaleString()
                         : "Date non définie"}
                     </Text>
-                    <Text fontSize="xs" color="#9dd">
+                    <Text fontSize="xs" color="var(--quiet)">
                       {rules.splitAddress ||
                         cfg?.splitAddress ||
                         "Formateur non défini"}
@@ -160,7 +159,7 @@ return (
                 <Flex gap={3} mt={2}>
                   <Button
                     size="sm"
-                    colorScheme="teal"
+                    colorScheme="red"
                     onClick={() => mintAtelierTicket(entry)}
                     isLoading={mintingIds.includes(msg.id)}
                   >
@@ -179,7 +178,7 @@ return (
                   <Box
                     mt={3}
                     p={3}
-                    bg="#071f1f"
+                    bg="var(--paper)"
                     borderRadius={6}
                     fontSize="sm"
                   >
@@ -278,21 +277,20 @@ return (
               <Flex
                 key={msg.id}
                 border="1px solid #333"
-                borderRadius="12px"
+                borderRadius="0"
                 overflow="hidden"
                 mb={4}
-                bg="#2d2d2d"
-                color="#fff"
+                bg="var(--wash)" color="var(--ink)"
               >
                 <Box w="6px" bg={leftColor} />
                 <Box flex="1" p={4}>
                   <Text fontWeight="bold" fontSize="lg">
                     {rules.title || cfg?.title || "Atelier sans titre"}
                   </Text>
-                  <Text fontSize="sm" color="#a7d7d7">
+                  <Text fontSize="sm" color="var(--quiet)">
                     {entry.hashtag || cfg?.label}
                   </Text>
-                  <Text fontSize="sm" color="#cfecec">
+                  <Text fontSize="sm" color="var(--quiet)">
                     {rules.datetime
                       ? rules.datetime.toLocaleString()
                       : "Date non définie"}

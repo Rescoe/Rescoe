@@ -1,3 +1,4 @@
+import { PoemPrint } from "@/components/containers/home/PoemPrint";
 import { getReadProvider } from "@/utils/baseProvider";
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
@@ -116,7 +117,7 @@ const PoemPage: React.FC = () => {
           const detectedProvider = (await detectEthereumProvider()) as any;
           if (detectedProvider) {
             setProvider(detectedProvider);
-            const userAccounts: string[] = await detectedProvider.request({ method: "eth_requestAccounts" });
+            const userAccounts: string[] = await detectedProvider.request({ method: "eth_accounts" });
             setAccounts(userAccounts);
           } else {
             console.error("MetaMask not detected");
@@ -542,40 +543,7 @@ const isUserOwner =
 
         <Divider my={8} borderColor="brand.gold" />
 
-        {/* Poème encadré */}
-        <Box
-          w={{ base: "95%", md: "85%", lg: "75%" }}  // ✅ Large mais respirant
-          maxW="900px"
-          mx="auto"
-          p={{ base: 8, md: 12 }}
-          mb={12}
-          border="2px solid"
-          borderColor="brand.gold"
-          borderRadius="2xl"
-          boxShadow="0 12px 48px rgba(238, 212, 132, 0.25)"
-          backdropFilter="blur(16px)"
-        >
-          <VStack spacing={6} textAlign="center" px={8}>
-            {poemData.text
-              ? poemData.text.split("\n").map((line, i) => (
-                  <Text
-                    key={i}
-                    fontStyle="italic"
-                    fontSize={{ base: "lg", md: "xl", lg: "2xl" }}
-                    lineHeight={1.8}
-                    fontWeight="600"
-                    color="brand.gold"
-                    letterSpacing="0.5px"
-                  >
-                    {line}
-                  </Text>
-                ))
-              : <Text fontSize="xl" fontWeight="500">Pas de poème disponible</Text>
-            }
-          </VStack>
-        </Box>
-
-
+        {poemData.text ? <PoemPrint full text={poemData.text}/> : <Text>Pas de poème disponible</Text>}
 
         {/* Infos rapides */}
         <VStack spacing={3} w="100%" maxW="500px">

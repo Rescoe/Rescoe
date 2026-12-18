@@ -141,7 +141,7 @@ const TokenPage: React.FC = () => {
           setProvider(detectedProvider);
           const web3Instance = new Web3(detectedProvider);
           setWeb3(web3Instance);
-          const userAccounts: string[] = await detectedProvider.request({ method: "eth_requestAccounts" });
+          const userAccounts: string[] = await detectedProvider.request({ method: "eth_accounts" });
           setAccounts(userAccounts);
         } else {
           console.error("MetaMask not detected");
@@ -159,7 +159,7 @@ const TokenPage: React.FC = () => {
 
   // Cache localStorage permanent pour les métadonnées d'œuvres (CID IPFS immuable)
   const artMetaLS = contractAddress && tokenId
-    ? `art_meta_v1_${contractAddress}_${tokenId}`
+    ? `art_meta_v2_${contractAddress}_${tokenId}`
     : null;
 
   const loadArtMeta = useCallback(async (): Promise<ArtTokenMetadata | null> => {
@@ -167,12 +167,12 @@ const TokenPage: React.FC = () => {
     // Cache localStorage sans TTL — les métadonnées d'œuvre sont vraiment immuables
     try {
       const raw = localStorage.getItem(artMetaLS);
-      if (raw) return JSON.parse(raw) as ArtTokenMetadata;
+      if (raw) { const cached=JSON.parse(raw); if(Date.now()-cached.ts<300000)return cached.data as ArtTokenMetadata; }
     } catch {}
     const r = await fetch(`/api/token/art-metadata?contract=${contractAddress}&tokenId=${tokenId}`);
     if (!r.ok) return null;
     const data: ArtTokenMetadata = await r.json();
-    try { localStorage.setItem(artMetaLS, JSON.stringify(data)); } catch {}
+    try { localStorage.setItem(artMetaLS, JSON.stringify({ts:Date.now(),data})); } catch {}
     return data;
   }, [contractAddress, tokenId, artMetaLS]);
 
@@ -187,9 +187,9 @@ const TokenPage: React.FC = () => {
   useEffect(() => {
     if (!router.isReady || !contractAddress || !tokenId) return;
 
-    if (contractAddress) {
+    if (contractAddress && process.env.NEXT_PUBLIC_RESCOLLECTIONS_CONTRACT) {
       fetchCollectionNFTs(contractAddress);
-    }
+    } else setIsLoadingCollection(false);
 
     setIsLoading(true);
 
@@ -251,7 +251,7 @@ const TokenPage: React.FC = () => {
         setIsLoading(false);
       }
     })();
-  }, [router.isReady, contractAddress, tokenId, loadArtMeta, loadArtState]);
+  }, [router.isReady, contractAddress, tokenId, loadArtMeta, loadArtState, authAddress]);
 
 
 // Fonction pour raccourcir l'adresse Ethereum

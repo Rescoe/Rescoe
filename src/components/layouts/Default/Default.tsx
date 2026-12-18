@@ -11,8 +11,9 @@ const Default: FC<{ children: ReactNode; pageName: string }> = ({ children, page
       <title>{`${pageName} | Rescoe`}</title>
       <meta name="viewport" content="initial-scale=1.0, width=device-width" />
     </Head>
+    <a className="skip" href="#content">Aller au contenu</a>
     <Header />
-    <Container maxW="container.xl" p={3} as="main" minH="70vh">
+    <Container className={pageName==="Accueil"?"canvas origin-home":"canvas"} id="content" maxW="container.xl" px={{base:5,md:9}} py={4} as="main" minH="70vh">
       {children}
     </Container>
     <Footer />

@@ -1,3 +1,4 @@
+import "@/styles/site.css";
 import { ChakraProvider } from "@chakra-ui/react";
 import { AuthProvider } from "../src/utils/authContext";
 import AppErrorBoundary from "../src/components/modules/AppErrorBoundary";

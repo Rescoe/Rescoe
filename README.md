@@ -46,17 +46,18 @@ RESCOE vise à :
 
 ## 🧠 Architecture technique (vue d’ensemble)
 
-> ⚠️ Les smart contracts ne sont **pas publics sur ce dépôt**  
-> Ce repository documente et expose **l’écosystème applicatif**, les pipelines et les principes d’architecture.
+> État vérifié dans l'arbre local le **11 novembre 2026**. Le dépôt contient l'application, les ABI, des sources/outils Solidity sous `Hardhat Solidity Deploy/` et les pipelines associés. Cela ne signifie pas que chaque contrat présent est encore déployé ou canonique : les adresses et versions actives doivent être vérifiées avant toute opération on-chain.
 
 ### Stack principale
-- **Frontend** : React + TypeScript (TSX)
+- **Application** : Next.js 15, React 18 et TypeScript
 - **UI** : Chakra UI
-- **Web3** : ethers.js, @moralisweb3
-- **Backend** : Moralis (indexation, auth, DB)
-- **Storage** : IPFS via Pinata
-- **Hosting** : Vercel
-- **Blockchain cible** : Base (testnet Sepolia)
+- **Web3** : ethers.js, Web3.js, Moralis et appels RPC directs
+- **Réseau actif de l'application** : Base mainnet (`chainId` 8453)
+- **Données** : architecture hybride — adhésions et évolution des insectes largement on-chain ; IPFS/Pinata encore utilisés par certaines collections, œuvres et fonctions héritées
+- **Indexation et services** : Moralis pour certains flux/NFT, routes API Next.js mises en cache, RPC Base avec fallback
+- **Hébergement** : Vercel
+
+Des chemins Base Sepolia et des composants plus anciens subsistent encore dans le dépôt. Ils doivent être considérés comme hérités tant qu'ils n'ont pas été requalifiés explicitement ; ne pas déduire le réseau actif du seul nom d'une variable ou d'un ancien bouton.
 
 ### Wallets
 - MetaMask (par défaut)
@@ -66,7 +67,7 @@ RESCOE vise à :
 
 ## 🔗 Architecture blockchain (conceptuelle)
 
-Même si le code n’est pas publié ici, RESCOE repose sur une architecture modulaire :
+Le dépôt contient des sources et des outils Solidity. L’architecture décrite comprend les modules suivants :
 
 1. **Membership Contract**
    - Gestion des rôles et droits
@@ -133,7 +134,7 @@ Même si le code n’est pas publié ici, RESCOE repose sur une architecture mod
 
 ## 🧩 Modèle économique hybride
 
-RESCOE fonctionne sur deux entités complémentaires :
+L’association RESCOE est déclarée. Le volet commercial ci-dessous décrit un projet de partenariat ; l’identité d’une SAS et ses liens avec l’association restent à justifier.
 
 ### 🟢 Association (RESCOE)
 - Vitrine artistique
@@ -141,7 +142,7 @@ RESCOE fonctionne sur deux entités complémentaires :
 - Médiation culturelle
 - Accès ouvert et pédagogique
 
-### 🔵 SAS partenaire
+### 🔵 SAS partenaire envisagée
 - Développement Web3 sur mesure
 - Vente de modules techniques
 - Prestations artistes / structures
@@ -164,11 +165,21 @@ RESCOE fonctionne sur deux entités complémentaires :
 
 ## 🚧 État du projet
 
-- ✅ Infrastructure fonctionnelle
-- ✅ Pipelines NFT opérationnels
-- 🚧 Galerie physique (Bordeaux) — en préparation
-- 🚧 Art génératif on‑chain
-- 🚧 Nouveaux modules de réservation & curation
+- ✅ Application et pipeline de build opérationnels localement au 11/11/2026
+- ✅ Adhésions et évolution des insectes migrées vers un stockage largement on-chain sur Base
+- ✅ Garde-fous RPC serveur et client ajoutés les 10–11/11/2026 pour éviter les pages blanches et la boucle `failed to detect network`
+- 🚧 Branche `fix/client-rpc-boucle` à fusionner ou valider avant de la considérer comme état principal
+- 🚧 Usages IPFS/Pinata, chemins Base Sepolia et modules hérités encore à inventorier fonction par fonction
+- 🚧 Galerie physique, nouveaux modules de réservation/curation et développements artistiques : état produit à confirmer séparément
+
+### État Git de référence au 11/11/2026
+
+- branche auditée : `fix/client-rpc-boucle` ;
+- commit : `cee6f6a` ;
+- working tree propre et branche synchronisée avec son upstream au moment de l'audit ;
+- `npm run build` réussi. Le wrapper `scripts/build.js` traite un défaut connu de cleanup Next.js 15 sur Windows/NTFS après vérification des manifests produits.
+
+La photographie détaillée et les limites de preuve sont conservées dans le vault Obsidian, note `Audit documentaire et état de reprise — 2026-11-11`.
 
 ---
 
@@ -196,4 +207,4 @@ Les œuvres, elles, restent protégées par leurs auteurs.
 ---
 
 **RESCOE — Art, code et communauté, en réseau.**  
-Version documentation : 2026
+Version documentation : 11 novembre 2026

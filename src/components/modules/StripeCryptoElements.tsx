@@ -1,9 +1,6 @@
 import React from "react";
-import { loadStripeOnramp } from "@stripe/crypto";
-
-export const stripeOnrampPromise = loadStripeOnramp(
-  process.env.NEXT_PUBLIC_STRIPE_PUBLIC_KEY!
-);
+let pending: Promise<unknown> | undefined;
+export const stripeOnrampPromise = () => pending ??= import("@stripe/crypto").then(({loadStripeOnramp}) => loadStripeOnramp(process.env.NEXT_PUBLIC_STRIPE_PUBLIC_KEY!)).catch(() => {pending=undefined;return null;});
 
 const CryptoElementsContext = React.createContext<{ onramp: any }>({ onramp: null });
 
@@ -11,11 +8,13 @@ export const CryptoElements: React.FC<{ stripeOnramp: any; children: React.React
   stripeOnramp,
   children,
 }) => {
+  const [failed,setFailed] = React.useState(false);
   const [ctx, setContext] = React.useState({ onramp: null });
 
   React.useEffect(() => {
     let isMounted = true;
-    Promise.resolve(stripeOnramp).then((onramp: any) => {
+    Promise.resolve(stripeOnramp()).then((onramp: any) => {
+      if(!onramp && isMounted)setFailed(true);
       if (onramp && isMounted) {
         setContext({ onramp }); // ✅ Force overwrite
       }
@@ -25,6 +24,7 @@ export const CryptoElements: React.FC<{ stripeOnramp: any; children: React.React
     };
   }, [stripeOnramp]);
 
+  if(failed)return <p role="alert">Service de paiement indisponible. Fermez la fenêtre et réessayez plus tard.</p>;
   return (
     <CryptoElementsContext.Provider value={ctx}>
       {children}

@@ -2,7 +2,7 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, ReactNode } from "react";
 import Web3 from "web3";
 import detectEthereumProvider from "@metamask/detect-provider";
-import { Web3Auth } from "@web3auth/modal";
+import type { Web3Auth } from "@web3auth/modal";
 import { IProvider } from "@web3auth/base";
 import { useToast } from "@chakra-ui/react";
 import ABI from "../components/ABI/ABIAdhesion.json";
@@ -13,6 +13,41 @@ const WEB3AUTH_CLIENT_ID = process.env.NEXT_PUBLIC_WEB3AUTH_CLIENT_ID!;
 
 // Clé localStorage pour restaurer la session MetaMask entre onglets
 const LS_CONNECTOR = "rescoe_connector"; // "metamask" | "web3auth"
+
+async function openSocialWallet() {
+  const {Web3Auth}=await import("@web3auth/modal");
+  const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+  const instance = new Web3Auth({
+    clientId: WEB3AUTH_CLIENT_ID,
+    web3AuthNetwork: "sapphire_mainnet",
+    uiConfig: {
+      loginMethodsOrder: isMobile
+        ? ["google", "facebook", "email_passwordless"]
+        : ["google", "facebook", "email_passwordless", "metamask"],
+    },
+    walletServicesConfig: {
+      confirmationStrategy: "default",
+      modalZIndex: 99999,
+      enableKeyExport: false,
+      whiteLabel: {
+        showWidgetButton: true,
+        buttonPosition: "bottom-right",
+        hideNftDisplay: false,
+        hideTokenDisplay: false,
+        hideTransfers: false,
+        hideTopup: false,
+        hideReceive: false,
+        hideSwap: false,
+        hideShowAllTokens: false,
+        hideWalletConnect: false,
+        defaultPortfolio: "token",
+      },
+    },
+  });
+
+  await instance.init();
+  return instance;
+}
 
 type RoleType = "admin" | "artist" | "poet" | "contributor" | "trainee" | "non-member" | null;
 
@@ -160,43 +195,14 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
         const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
 
-        const instance = new Web3Auth({
-          clientId: WEB3AUTH_CLIENT_ID,
-          web3AuthNetwork: "sapphire_mainnet",
-          uiConfig: {
-            loginMethodsOrder: isMobile
-              ? ["google", "facebook", "email_passwordless"]
-              : ["google", "facebook", "email_passwordless", "metamask"],
-          },
-          walletServicesConfig: {
-            confirmationStrategy: "default",
-            modalZIndex: 99999,
-            enableKeyExport: false,
-            whiteLabel: {
-              showWidgetButton: true,
-              buttonPosition: "bottom-right",
-              hideNftDisplay: false,
-              hideTokenDisplay: false,
-              hideTransfers: false,
-              hideTopup: false,
-              hideReceive: false,
-              hideSwap: false,
-              hideShowAllTokens: false,
-              hideWalletConnect: false,
-              defaultPortfolio: "token",
-            },
-          },
-        });
-
-        setLoadingProgress(20);
-        await instance.init();
+        const instance = localStorage.getItem(LS_CONNECTOR)==="web3auth" ? await openSocialWallet() : null;
         if (!mounted) return;
 
         setWeb3auth(instance);
         setLoadingProgress(40);
 
         // ── Cas 1 : session Web3Auth active ────────────────────────────────
-        const providerInstance = instance.provider;
+        const providerInstance = instance?.provider;
         if (providerInstance) {
           const web3Instance = new Web3(providerInstance);
           const accounts = await web3Instance.eth.getAccounts();
@@ -258,7 +264,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       }
     };
 
-    initWeb3Auth();
+    if (localStorage.getItem(LS_CONNECTOR)) void initWeb3Auth();
+    else setIsLoading(false);
     return () => { mounted = false; };
   }, [fetchRole, prefetchInsects]);
 
@@ -296,12 +303,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   // ─── Connexion email / social (Web3Auth) ─────────────────────────────────────
   const connectWithEmail = async () => {
     try {
-      if (!web3auth) throw new Error("Web3Auth non prêt");
+      const social = web3auth ?? await openSocialWallet();
+      setWeb3auth(social);
 
       toast({ title: "Connexion...", status: "loading", duration: 5000 });
 
-      await web3auth.connect();
-      const providerInstance = web3auth.provider;
+      await social.connect();
+      const providerInstance = social.provider;
       if (!providerInstance) throw new Error("Provider manquant");
 
       const web3Instance = new Web3(providerInstance);

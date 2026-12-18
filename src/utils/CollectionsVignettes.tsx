@@ -17,16 +17,14 @@ type CollectionOnChain = {
 const CollectionsVignettes: React.FC<{ creator: string }> = ({ creator }) => {
   const [collections, setCollections] = useState<CollectionOnChain[]>([]);
   const provider = getReadProvider(process.env.NEXT_PUBLIC_URL_SERVER_MORALIS!);
-  const contract = new Contract(
-    process.env.NEXT_PUBLIC_RESCOLLECTIONS_CONTRACT!,
-    ABIRESCOLLECTION,
-    provider
-  );
+  const registry = process.env.NEXT_PUBLIC_RESCOLLECTIONS_CONTRACT;
 
   useEffect(() => {
     const fetchCollections = async () => {
       if (!creator) return;
       try {
+        if (!registry) return;
+        const contract=new Contract(registry,ABIRESCOLLECTION,provider);
         const allCollections: CollectionOnChain[] = await contract.getCollectionsByUser(creator);
         // on ne garde que les 5 dernières
         const lastCollections = [...allCollections].slice(-2).reverse(); // 5 dernières
@@ -41,7 +39,7 @@ const CollectionsVignettes: React.FC<{ creator: string }> = ({ creator }) => {
             }
             const ipfsHash = uri?.split("/").pop();
             if (!ipfsHash) return col;
-            const res = await fetch(`/api/proxyPinata_Oeuvres?ipfsHash=${ipfsHash}`);
+            const res = await fetch(`/api/metadata/${encodeURIComponent(ipfsHash)}`);
             if (!res.ok) return col;
             const metadata = await res.json();
             return { ...col, imageUrl: metadata.image || "" };

@@ -26,10 +26,10 @@ export default function Residents() {
     addr.slice(0, 6) + "..." + addr.slice(-4);
 
   return (
-    <Box minH="100vh" bg={useColorModeValue("gray.50", "gray.900")}>
+    <Box minH="100vh" className="directory">
       <Container maxW="container.xl" py={20}>
         <VStack spacing={8} align="start">
-          <Heading size="2xl" mb={4}>Annuaire Résidents RESCOE</Heading>
+          <Heading as="h1" size="2xl" mb={4}>Les résidents</Heading>
 
           <SimpleGrid columns={{ base: 1, md: 2, lg: 3, xl: 4 }} spacing={6} w="full">
             {RESIDENTS_CONFIG.map((resident) => (
@@ -44,12 +44,12 @@ export default function Residents() {
                   borderWidth={2}
                   borderColor={connectedAddress?.toLowerCase() === resident.address.toLowerCase() ? "green.400" : "transparent"}
                 >
-                  <CardBody p={6}>
-                    <Flex align="center" mb={4}>
+                  <CardBody p={4}>
+                    <Flex align="center" wrap="wrap" gap={2} mb={4}>
                       <Avatar size="lg" src={resident.avatar} name={resident.name} bg="brand.mauve" />
                       <Box ml={3} flex={1}>
                         <Heading size="md" mb={1}>{resident.name}</Heading>
-                        <Badge bg="rgba(238,212,132,0.15)" color="brand.gold" variant="solid" borderRadius="full" fontSize="xs">{resident.role}</Badge>
+                        <Badge bg="var(--paper)" color="var(--ink)" variant="solid" borderRadius="full" fontSize="xs">{resident.role}</Badge>
                       </Box>
 
                       <Tooltip label="Copier adresse">
@@ -67,7 +67,7 @@ export default function Residents() {
                         />
                       </Tooltip>
                     </Flex>
-                    <Text fontSize="sm" color="gray.500">{shortAddress(resident.address)}</Text>
+                    <Text fontSize="sm" color="var(--quiet)">{shortAddress(resident.address)}</Text>
                   </CardBody>
                 </Card>
               </Link>

@@ -1,0 +1,706 @@
+{
+  "chainId": 84532,
+  "registry": "0x206dA2F7C84d74aC367E7DD3a683C1cF86A0D05E",
+  "contracts": {
+    "InsectImageStorageV3": "0x8AF99305eC947b4a8e90c1aEb618849382D0Af54",
+    "AdhesionRescoe": "0xE40241F7b9A79627f6c77d84646489ea01218d58",
+    "RescoeFileStore": "0x603708516A797431ad47d9482B9E6B737E7c81bc",
+    "ArtImageStorage": "0x81C9C9fB9C1BE6630593b9E8cDB2268452477945",
+    "ResCoellectionManager": "0x206dA2F7C84d74aC367E7DD3a683C1cF86A0D05E",
+    "PoetryFactory": "0xcECB2FE91B1A3610CaaE8cD71618F9209C983b41",
+    "SeasonFactory": "0xDAEdF0d4141e135663D01Ed275538A1CDCfa4eFF",
+    "activeStorage": "0xBAc17bD2F3Bb66E9FFbd2853980bB2A5eb5456e5",
+    "Art": "0xf64c799EDD2f7D3002a2a9089e69433D36925E90",
+    "Poesie": "0xCc251573fc3c0591ef99D6e1FAD5D6Cd238790Fa",
+    "Generative": "0x4341d7e3785764F8039b07c00778dB6F598ee7eD"
+  },
+  "roles": {
+    "treasury": "0x81919b8c62719B288D106946D4F3036A1f79C8d1",
+    "artist": "0x32388dDD3A6fbE0C9F31e7e68568A99295dFB34C",
+    "relay": "0x0a2e09F4cdccDb7945840fF805575571BCA52e1A"
+  },
+  "balances": {
+    "treasury": "0.041813010837877834",
+    "artist": "0.006049947444725705",
+    "relay": "0.001402440599998832"
+  },
+  "block": 72923954,
+  "gas": "122433436",
+  "l1ETH": "0.000000000000477783",
+  "l2ETH": "0.000734601116919846",
+  "totalFeesETH": "0.000734601117397629",
+  "transactions": [
+    {
+      "hash": "0xdf1fcb06aed9cf7e744df1d8f42b75e5c13b1220437361331a4a8ab7214420ae",
+      "step": "InsectImageStorageV3",
+      "block": 72916178,
+      "gas": 2164644,
+      "l1Wei": "10027",
+      "l2Wei": "12987864000000",
+      "created": "0x8af99305ec947b4a8e90c1aeb618849382d0af54"
+    },
+    {
+      "hash": "0xc10097a54f2a6ff92a766abc30173a922232c39fb5d823b19bdf55b5c3fe7a52",
+      "step": "AdhesionRescoe",
+      "block": 72916207,
+      "gas": 5850336,
+      "l1Wei": "25846",
+      "l2Wei": "35102016000000",
+      "created": "0xe40241f7b9a79627f6c77d84646489ea01218d58"
+    },
+    {
+      "hash": "0xbb343aedd6ee4c9fb6ee1d7254b252dfc92a554d635bb64dc7bfa916e173f95a",
+      "step": "RescoeFileStore",
+      "block": 72916214,
+      "gas": 572067,
+      "l1Wei": "2861",
+      "l2Wei": "3432402000000",
+      "created": "0x603708516a797431ad47d9482b9e6b737e7c81bc"
+    },
+    {
+      "hash": "0x4cde52a443b8a405a9c8aeea6f9571e4771a94283be0418cf885e39ad8588f02",
+      "step": "ArtImageStorage",
+      "block": 72916221,
+      "gas": 1405097,
+      "l1Wei": "7007",
+      "l2Wei": "8430582000000",
+      "created": "0x81c9c9fb9c1be6630593b9e8cdb2268452477945"
+    },
+    {
+      "hash": "0xb6c0b4cc030fa041bce3116b7d06be521bf83b723aae7f433d107e55a335bcab",
+      "step": "ResCoellectionManager",
+      "block": 72916249,
+      "gas": 3644415,
+      "l1Wei": "16280",
+      "l2Wei": "21866490000000",
+      "created": "0x206da2f7c84d74ac367e7dd3a683c1cf86a0d05e"
+    },
+    {
+      "hash": "0x2c9d46b115db01c988a36e2d139a66facc00bc3901b3c25d3d3603c00b0789cc",
+      "step": "PoetryFactory",
+      "block": 72916257,
+      "gas": 5348978,
+      "l1Wei": "25589",
+      "l2Wei": "32093868000000",
+      "created": "0xcecb2fe91b1a3610caae8cd71618f9209c983b41"
+    },
+    {
+      "hash": "0xb21057ca964c426f89d831e3604260fb2d2e8a1932a9fbabd4f07f42db2a1446",
+      "step": "SeasonFactory",
+      "block": 72916264,
+      "gas": 4255371,
+      "l1Wei": "19504",
+      "l2Wei": "25532226000000",
+      "created": "0xdaedf0d4141e135663d01ed275538a1cdcfa4eff"
+    },
+    {
+      "hash": "0xb6746957401a5bff5c17daca3514e65ab37578fe38f3932a1050ea6d17cee6f1",
+      "step": "master",
+      "block": 72916271,
+      "gas": 46250,
+      "l1Wei": "177",
+      "l2Wei": "277500000000"
+    },
+    {
+      "hash": "0x60383f81e79c86b4bbdd1037904c64c25fe22258ab22547f72180774e4f9007c",
+      "step": "adhesion",
+      "block": 72916297,
+      "gas": 71561,
+      "l1Wei": "177",
+      "l2Wei": "429366000000"
+    },
+    {
+      "hash": "0xaaeadd5dd2c8ace531ed000726497301d92b5582267899dff49d1c4f0377f81d",
+      "step": "type",
+      "block": 72916324,
+      "gas": 49414,
+      "l1Wei": "177",
+      "l2Wei": "296484000000"
+    },
+    {
+      "hash": "0x07a4fd7565137baea055fa485a9a64a94309c9c92e69d69aec17d28c476918d1",
+      "step": "covers",
+      "block": 72916350,
+      "gas": 48203,
+      "l1Wei": "177",
+      "l2Wei": "289218000000"
+    },
+    {
+      "hash": "0x51a49484e2ac87df350434da81524bb0088d6fdaaa1ee46d6705a0f8dc54d998",
+      "step": "permissions",
+      "block": 72916377,
+      "gas": 70096,
+      "l1Wei": "177",
+      "l2Wei": "420576000000"
+    },
+    {
+      "hash": "0xa30d94576d352bc93a350b50572ad7c96d08bdf3590e403fa360d3c2411b1948",
+      "step": "points",
+      "block": 72916403,
+      "gas": 48619,
+      "l1Wei": "177",
+      "l2Wei": "291714000000"
+    },
+    {
+      "hash": "0x8cda1cdbdf32e16c31788ca06e2161ee84061e29ea799b73a0c7de3b4452b28e",
+      "step": "relay",
+      "block": 72916430,
+      "gas": 46791,
+      "l1Wei": "177",
+      "l2Wei": "280746000000"
+    },
+    {
+      "hash": "0x49a9ff6932328d926288dadf937994f78525a4572bb402c731783a18330ec4c5",
+      "step": "image",
+      "block": 72916465,
+      "gas": 141875,
+      "l1Wei": "273",
+      "l2Wei": "851250000000"
+    },
+    {
+      "hash": "0x271ab8e44e6158d8340e5afa5e23dc41d6c5baaa747e0b59fb515abee4fa1510",
+      "step": "finalisation",
+      "block": 72916470,
+      "gas": 62297,
+      "l1Wei": "177",
+      "l2Wei": "373782000000"
+    },
+    {
+      "hash": "0xeb53b784138e0848608d24cc7730af03a4e32d9534c7e6b8906a400e38a83d33",
+      "step": "egg",
+      "block": 72916475,
+      "gas": 152814,
+      "l1Wei": "267",
+      "l2Wei": "916884000000"
+    },
+    {
+      "hash": "0x2c28351e6d08567880eec740febe64e8e2d9866cc95bd57a08183ab991c228cc",
+      "step": "wing",
+      "block": 72916503,
+      "gas": 152838,
+      "l1Wei": "269",
+      "l2Wei": "917028000000"
+    },
+    {
+      "step": "artist-funds",
+      "hash": "0x1cb6f8bb2e1500e3beb9162d2d993ee94130157846aff338ab59db4bb200b11b",
+      "block": 72916598,
+      "gas": 21000,
+      "l1Wei": "177",
+      "l2Wei": "126000000000"
+    },
+    {
+      "step": "year",
+      "hash": "0x9d316312206c12c3e68888c71614c037c575004b3fbf80abd8606fbcde17b698",
+      "block": 72916604,
+      "gas": 600298,
+      "l1Wei": "246",
+      "l2Wei": "3601788000000"
+    },
+    {
+      "step": "trial",
+      "hash": "0x4f790a0dffbb65a5a611a95060330a5e3c69deedc43349c9ccd435a94c861ebb",
+      "block": 72916611,
+      "gas": 519106,
+      "l1Wei": "149",
+      "l2Wei": "3114636000000"
+    },
+    {
+      "step": "auto",
+      "hash": "0xdb319ecd12f0fbea8459e23a96a9c2c8356c9378a4bdc774e4fb0ba94ef68d61",
+      "block": 72916617,
+      "gas": 418745,
+      "l1Wei": "163",
+      "l2Wei": "2512470000000"
+    },
+    {
+      "step": "config-Art",
+      "hash": "0x3facaf29c3716caa0f20c40aa2ee9dd7b76ef3fec910d13fe776e4d81824f32f",
+      "block": 72916643,
+      "gas": 51490,
+      "l1Wei": "120",
+      "l2Wei": "308940000000"
+    },
+    {
+      "step": "create-Art",
+      "hash": "0x340ccece8512a58482850f2e3d244bfed5c3a91aae78db9f7abece18e689a1c6",
+      "block": 72916648,
+      "gas": 3135711,
+      "l1Wei": "142",
+      "l2Wei": "18814266000000"
+    },
+    {
+      "step": "config-Poesie",
+      "hash": "0x1d34875c84611335c7688ac06fd9e9de8e86a79223a1672c2f51185dd2e16d7c",
+      "block": 72916653,
+      "gas": 77244,
+      "l1Wei": "123",
+      "l2Wei": "463464000000"
+    },
+    {
+      "step": "create-Poesie",
+      "hash": "0x905261f0ea605ad7b01c56c1c882be071fb2f3d5a7997e652bec829c0372c31c",
+      "block": 72916659,
+      "gas": 3999699,
+      "l1Wei": "145",
+      "l2Wei": "23998194000000"
+    },
+    {
+      "step": "config-Generative",
+      "hash": "0xa63c38141e81ea262318eeeb672b067ab4e6cbe848f083cc7ba2b81bf03d11bd",
+      "block": 72916665,
+      "gas": 51574,
+      "l1Wei": "127",
+      "l2Wei": "309444000000"
+    },
+    {
+      "step": "create-Generative",
+      "hash": "0xc25d1f441326061be6ecb5d87115ea300a89bc9dcc44edc5a273605efbf95883",
+      "block": 72916680,
+      "gas": 3126780,
+      "l1Wei": "240",
+      "l2Wei": "18760680000000"
+    },
+    {
+      "step": "upload",
+      "hash": "0x8dc35a2684b9f97cedba2781553fc1e334eba5694651fd122d70781579447066",
+      "block": 72916688,
+      "gas": 267611,
+      "l1Wei": "326",
+      "l2Wei": "1605666000000"
+    },
+    {
+      "step": "art",
+      "hash": "0x9daa938d2e9ce2a08e44e7925b2d83135f58f92c0314b8a435244b2b26df962e",
+      "block": 72916694,
+      "gas": 457164,
+      "l1Wei": "220",
+      "l2Wei": "2742984000000"
+    },
+    {
+      "step": "poem",
+      "hash": "0x3e0fbc802257b69dcb8402046b51601b6a68e13091b3c87f31d15df740ddda94",
+      "block": 72916701,
+      "gas": 1184775,
+      "l1Wei": "188",
+      "l2Wei": "7108650000000"
+    },
+    {
+      "step": "fragment-0",
+      "hash": "0x0259e1877f678480946df6f8accd2e222bfc0421caf408bf3bf5927dc70ecbae",
+      "block": 72916710,
+      "gas": 5343830,
+      "l1Wei": "36546",
+      "l2Wei": "32062980000000"
+    },
+    {
+      "step": "fragment-1",
+      "hash": "0xbc64b1743cb79583147b83e10636d5fe8d6810bfb07dff8383cbbeb529261237",
+      "block": 72916717,
+      "gas": 5343638,
+      "l1Wei": "36546",
+      "l2Wei": "32061828000000"
+    },
+    {
+      "step": "fragment-2",
+      "hash": "0xb5954161001b329fc1013c1afa241db7c832a18952dadb506055bc2300a44665",
+      "block": 72916726,
+      "gas": 5343794,
+      "l1Wei": "22832",
+      "l2Wei": "32062764000000"
+    },
+    {
+      "step": "fragment-3",
+      "hash": "0xc94ea6b005ca7b1185708e547ad74bf0d4567dba2b401c9daf1f8e46adce05c7",
+      "block": 72916734,
+      "gas": 5343902,
+      "l1Wei": "22839",
+      "l2Wei": "32063412000000"
+    },
+    {
+      "step": "fragment-4",
+      "hash": "0xbaa6ac4ec8d4ce4ad3478c0288f356423abf59cce73796e52bedb2b7f6c2678d",
+      "block": 72916742,
+      "gas": 5344022,
+      "l1Wei": "22722",
+      "l2Wei": "32064132000000"
+    },
+    {
+      "step": "fragment-5",
+      "hash": "0x74af662c72b856f909886c07a5b4353c912e3a2aab5c35cf2d1270ddedc687cc",
+      "block": 72916751,
+      "gas": 5344250,
+      "l1Wei": "22836",
+      "l2Wei": "32065500000000"
+    },
+    {
+      "step": "fragment-6",
+      "hash": "0xdc82000f1d8bb52118c31d20b13c196d765c87fd4676550ce1fac4b6c4e2257f",
+      "block": 72916758,
+      "gas": 5344214,
+      "l1Wei": "22829",
+      "l2Wei": "32065284000000"
+    },
+    {
+      "step": "fragment-7",
+      "hash": "0xb26ba70211bd19483a738e481c88c4d6f66d04c3181a07231882a3f4062fe935",
+      "block": 72916765,
+      "gas": 5344058,
+      "l1Wei": "22841",
+      "l2Wei": "32064348000000"
+    },
+    {
+      "step": "fragment-8",
+      "hash": "0xc37b31295710c8379b88e38e849984169491049c8ac94149f67604653a9c927c",
+      "block": 72916772,
+      "gas": 5344382,
+      "l1Wei": "22818",
+      "l2Wei": "32066292000000"
+    },
+    {
+      "step": "fragment-9",
+      "hash": "0xc9ef5287c35adae58dd54cd26f741647c345f44dd63680ad33150d007d162975",
+      "block": 72916780,
+      "gas": 5343998,
+      "l1Wei": "22848",
+      "l2Wei": "32063988000000"
+    },
+    {
+      "step": "fragment-10",
+      "hash": "0x92ab86819bae465e887d5a5ca30b48f6c1ed971d8e67686d2ed0048f4f258883",
+      "block": 72916787,
+      "gas": 2616064,
+      "l1Wei": "17691",
+      "l2Wei": "15696384000000"
+    },
+    {
+      "step": "fragment-11",
+      "hash": "0x2c8963ae75ff0be4bc2727603709025f09a723f8124ed662331f590c6eade633",
+      "block": 72916793,
+      "gas": 551583,
+      "l1Wei": "3393",
+      "l2Wei": "3309498000000"
+    },
+    {
+      "step": "archive",
+      "hash": "0xb180f8f0c572d72ae36182d6e1d87292e7e96fbc0a92797f3891abafb4d33749",
+      "block": 72916799,
+      "gas": 654280,
+      "l1Wei": "705",
+      "l2Wei": "3925680000000"
+    },
+    {
+      "step": "generative",
+      "hash": "0x28c985d7051e450c44a0183fba7a0c06873e6e2a2a8e621ce7880f7ab5df6140",
+      "block": 72916805,
+      "gas": 358193,
+      "l1Wei": "176",
+      "l2Wei": "2149277278269"
+    },
+    {
+      "step": "short-level",
+      "hash": "0x4754f41a3d5d7a90299018f97650d241aa86e81b5676b631e0ac81b577c31b1d",
+      "block": 72916936,
+      "gas": 38107,
+      "l1Wei": "108",
+      "l2Wei": "228642000000"
+    },
+    {
+      "step": "manual",
+      "hash": "0x5697a1daccbacf797125b1a7d56c4ede69fe20cdf6b15720fac1ddd474ff2b72",
+      "block": 72916951,
+      "gas": 203159,
+      "l1Wei": "119",
+      "l2Wei": "1218954000000"
+    },
+    {
+      "step": "automatic",
+      "hash": "0x8539aa53447adbcb643bf81f21ac735ab2da529d60169362a2f08f2094c9220c",
+      "block": 72916956,
+      "gas": 148520,
+      "l1Wei": "124",
+      "l2Wei": "891120000000"
+    },
+    {
+      "step": "restore-level",
+      "hash": "0x1e2abee62cd8c42cec7c18765f3f9af88b2915585b34836d861fb06ead33661d",
+      "block": 72916962,
+      "gas": 38119,
+      "l1Wei": "108",
+      "l2Wei": "228714000000"
+    },
+    {
+      "step": "list-0-1",
+      "hash": "0x123b0821636d7b441dff5355a906cfd02443f1710c9c8b07e0eb612d15f4b3fb",
+      "block": 72916991,
+      "gas": 70505,
+      "l1Wei": "174",
+      "l2Wei": "423030000000"
+    },
+    {
+      "step": "buy-0-1",
+      "hash": "0x3177fdaf9d28327906b41ca2ca9613b5a3a4a12485ce8b23414103df2eadd3b6",
+      "block": 72916997,
+      "gas": 174489,
+      "l1Wei": "174",
+      "l2Wei": "1046934000000"
+    },
+    {
+      "step": "list-0-2",
+      "hash": "0xf34f5a140dea10b9f8ef95deb6361c7eaefb21bda7cdf43acb47d10c0b189448",
+      "block": 72917003,
+      "gas": 70505,
+      "l1Wei": "174",
+      "l2Wei": "423030000000"
+    },
+    {
+      "step": "buy-0-2",
+      "hash": "0xef33a8ea3cb5973f9622172d21337b067c964bc4bf4885b4b6061536bfa960d2",
+      "block": 72917009,
+      "gas": 127380,
+      "l1Wei": "174",
+      "l2Wei": "764280000000"
+    },
+    {
+      "step": "list-1-1",
+      "hash": "0xcb06a1326145a860f530c76030a7acb802e80def9a077d26f41cf7b7e2e50f2b",
+      "block": 72917015,
+      "gas": 117135,
+      "l1Wei": "174",
+      "l2Wei": "702810000000"
+    },
+    {
+      "step": "buy-1-1",
+      "hash": "0x52ea10d4aeeba8a54c8322908296884a47d5f9a5c63d639a4c90c434cff111bb",
+      "block": 72917021,
+      "gas": 301357,
+      "l1Wei": "174",
+      "l2Wei": "1808142000000"
+    },
+    {
+      "step": "list-1-2",
+      "hash": "0x31c3dc6fd675739315a5b1cd7f32fb817b87b5cead70b0a4cba732e55a710f77",
+      "block": 72917026,
+      "gas": 100035,
+      "l1Wei": "174",
+      "l2Wei": "600210000000"
+    },
+    {
+      "step": "buy-1-2",
+      "hash": "0xf94f0b91f023f49f3deaf09df4d068d61c8dc6af105b7991fcfd1a95f258fb6b",
+      "block": 72917031,
+      "gas": 277216,
+      "l1Wei": "174",
+      "l2Wei": "1663296000000"
+    },
+    {
+      "step": "list-2-1",
+      "hash": "0x0003e7497a27c70824d53481784bffd8144019b3c7b33a36a95cda70e27de6dd",
+      "block": 72917037,
+      "gas": 70505,
+      "l1Wei": "174",
+      "l2Wei": "423030000000"
+    },
+    {
+      "step": "buy-2-1",
+      "hash": "0x52e7539c45c24361e3ab4983d47cc40b59965b030c2acd8a8aea33e52364ac70",
+      "block": 72917043,
+      "gas": 174489,
+      "l1Wei": "174",
+      "l2Wei": "1046934000000"
+    },
+    {
+      "step": "list-2-2",
+      "hash": "0xb880369663d71271243b67e5381a5bb764de8adcb42580c5d4072e2bf96abefc",
+      "block": 72917049,
+      "gas": 70505,
+      "l1Wei": "174",
+      "l2Wei": "423030000000"
+    },
+    {
+      "step": "buy-2-2",
+      "hash": "0x192298d4d9c972dbc5b9047745b3203ab44aa8ad57db04373a87e1e7572fafbe",
+      "block": 72917055,
+      "gas": 127380,
+      "l1Wei": "174",
+      "l2Wei": "764280000000"
+    },
+    {
+      "step": "cover-0",
+      "hash": "0x1558fce229af6c00f6b25a7e40f9aadf1014ff684fd7a57b93f2698f7d7d74f9",
+      "block": 72917807,
+      "gas": 57471,
+      "l1Wei": "176",
+      "l2Wei": "344826000000"
+    },
+    {
+      "step": "feature-0",
+      "hash": "0x22be9c666ba17ac862a551906df93b88263febc46f93f475bcfe0a9acfa9b3e1",
+      "block": 72917812,
+      "gas": 30945,
+      "l1Wei": "177",
+      "l2Wei": "185670000000"
+    },
+    {
+      "step": "cover-1",
+      "hash": "0xccb511195ce58717f8d093359d8963e63672efebbfba14d2e5d35296968357eb",
+      "block": 72917819,
+      "gas": 57483,
+      "l1Wei": "177",
+      "l2Wei": "344898000000"
+    },
+    {
+      "step": "feature-1",
+      "hash": "0xd7e8ff1e4e5fca543fd939a96fa2bd654f761471cf584c0e9cb16f85f0a97498",
+      "block": 72917825,
+      "gas": 30957,
+      "l1Wei": "177",
+      "l2Wei": "185742000000"
+    },
+    {
+      "step": "cover-2",
+      "hash": "0x614ab3f4dc1086a43c96a8e7f83e1ff79634a1079b3341aea0a64eb7888da4c8",
+      "block": 72917832,
+      "gas": 57483,
+      "l1Wei": "177",
+      "l2Wei": "344898000000"
+    },
+    {
+      "step": "feature-2",
+      "hash": "0x2980d71f7d132803442be505201428d489c118c5cc31deb63d0e64e29f2d471e",
+      "block": 72917837,
+      "gas": 30957,
+      "l1Wei": "177",
+      "l2Wei": "185742000000"
+    },
+    {
+      "step": "renew",
+      "hash": "0xff5c5c0c4dff49f591b10c7825032f8eba28f767982e281f2c678891b1cffd5b",
+      "block": 72917844,
+      "gas": 87473,
+      "l1Wei": "177",
+      "l2Wei": "524838000000"
+    },
+    {
+      "step": "corrected-storage",
+      "hash": "0x89b7c19b34b8bde5b6fda03db1d63fd17281dbc514f2d22d50e4c55f31f0b5d4",
+      "block": 72918068,
+      "gas": 2211988,
+      "l1Wei": "10179",
+      "l2Wei": "13271928000000",
+      "created": "0xbac17bd2f3bb66e9ffbd2853980bb2a5eb5456e5"
+    },
+    {
+      "step": "import-egg",
+      "hash": "0x14937ddd897327d339564998395692a20a165cfe0140f031b4a6814cc9b8cc14",
+      "block": 72918075,
+      "gas": 306485,
+      "l1Wei": "268",
+      "l2Wei": "1838910000000"
+    },
+    {
+      "step": "import-wing",
+      "hash": "0x8061f302cdc92dfdec9e97f9889a92faeeb612884f4a5493b93229d44b64319a",
+      "block": 72918085,
+      "gas": 173376,
+      "l1Wei": "269",
+      "l2Wei": "1040256000000"
+    },
+    {
+      "step": "roles",
+      "hash": "0x355217a89316519c5528783ba622ec01d07b8770158580db8bfc6eaa82450f28",
+      "block": 72918095,
+      "gas": 30627,
+      "l1Wei": "176",
+      "l2Wei": "183762000000"
+    },
+    {
+      "step": "estuaire-image",
+      "hash": "0xc1812b2a74c83a857e6352d52eecc1aa15363b684aa3af910c240b8eff4d805e",
+      "block": 72923701,
+      "gas": 6038794,
+      "l1Wei": "12453",
+      "l2Wei": "36232764000000"
+    },
+    {
+      "step": "estuaire-final",
+      "hash": "0xf74227da35fc423765b469a2ea17143d2a22b02df57ef32d0a5f7c898e3d2e81",
+      "block": 72923706,
+      "gas": 3659481,
+      "l1Wei": "186",
+      "l2Wei": "21956886000000"
+    },
+    {
+      "step": "estuaire-art",
+      "hash": "0x9678abf643e0092373e2f073850fc7b536c19360e871533353422319b6166497",
+      "block": 72923712,
+      "gas": 411728,
+      "l1Wei": "246",
+      "l2Wei": "2470368000000"
+    },
+    {
+      "step": "estuaire-poem",
+      "hash": "0xec5acbf5a85504bb84e8b1e7825d489dc07b4c93c36325ba7bdb2cb4f674a338",
+      "block": 72923726,
+      "gas": 1366188,
+      "l1Wei": "209",
+      "l2Wei": "8197128000000"
+    },
+    {
+      "step": "estuaire-part-11",
+      "hash": "0xb6ae89776929c0ee59d1e1cf0be3561e6571d693adc0b616753338764a24f513",
+      "block": 72923740,
+      "gas": 5344070,
+      "l1Wei": "35816",
+      "l2Wei": "32064420000000"
+    },
+    {
+      "step": "estuaire-part-12",
+      "hash": "0x47cc16bac8c6d19d92e92e395786793eed1d138150922e0a7b6b92adde788eb9",
+      "block": 72923747,
+      "gas": 3478225,
+      "l1Wei": "23427",
+      "l2Wei": "20869350000000"
+    },
+    {
+      "step": "estuaire-file",
+      "hash": "0xf45f937b627cbf26dd58031cc892a3b16f955856e82db86f733b36f678e3892f",
+      "block": 72923753,
+      "gas": 739290,
+      "l1Wei": "746",
+      "l2Wei": "4435740000000"
+    },
+    {
+      "step": "estuaire-gen",
+      "hash": "0x6a19b1eb4ad8578c33a8deb325a6816f3cdeb9a0be9c734a3db233dfcb77de5e",
+      "block": 72923759,
+      "gas": 289781,
+      "l1Wei": "174",
+      "l2Wei": "1739067641577"
+    },
+    {
+      "step": "estuaire-list-Art",
+      "hash": "0x7fb906c3dad70c99ae242f63f309479f3538bfb07b47cd8d956c655e4a75945b",
+      "block": 72923769,
+      "gas": 70505,
+      "l1Wei": "174",
+      "l2Wei": "423030000000"
+    },
+    {
+      "step": "estuaire-list-Poesie",
+      "hash": "0x821464fa6eaae467379e2e15f30d75fdb3630ed0b29569015d97fe5abe56efc1",
+      "block": 72923775,
+      "gas": 117147,
+      "l1Wei": "174",
+      "l2Wei": "702882000000"
+    },
+    {
+      "step": "estuaire-list-Generative",
+      "hash": "0x1ebcec69041dacaf8d7f31f6d9513667f1e56241d5811f7623a0648f5a9bf577",
+      "block": 72923783,
+      "gas": 70505,
+      "l1Wei": "174",
+      "l2Wei": "423030000000"
+    }
+  ]
+}

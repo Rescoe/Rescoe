@@ -2,7 +2,7 @@ import { extendTheme, ThemeConfig, StyleFunctionProps } from "@chakra-ui/react";
 import { keyframes } from "@emotion/react";
 
 export const config: ThemeConfig = {
-  initialColorMode: "dark",
+  initialColorMode: "light",
   useSystemColorMode: false,
 };
 
@@ -22,20 +22,13 @@ export const borderAnimation = keyframes`
 
 //Fond cream
 export const colors = {
+  // Legacy token names are still referenced by Chakra components.
   brand: {
-    gold: "#FFEDA6",   // accent principal, lumineux et chaleureux
-    mauve: "#0F314F",  // teinte artistique et douce
-    blue: "#00416A",   // ton profond, tech
-    navy: "#011C39",   // fond sombre principal
-    cream: "#FFFBE8",  // fond clair
-    textDark: "#1A1A1A", // texte foncé pour light mode
-    textLight: "#F7F5EC", // texte clair pour dark mode
-
-    // 🎨 aliases utilisés pour les titres et dégradés dynamiques
-    startLight: "#011C39", // navy — début dégradé titres (light mode)
-    endLight: "#00416A",   // blue profond — fin dégradé titres (light mode)
-    startDark: "#FFEDA6",  // gold — début dégradé titres (dark mode)
-    endDark: "#FFFBE8",    // cream — fin dégradé titres (dark mode)
+    gold: "#f47759", mauve: "#373532", blue: "#ae3119",
+    navy: "#1c1b18", cream: "#f8f7f3",
+    textDark: "#1c1b18", textLight: "#f8f7f3",
+    startLight: "#1c1b18", endLight: "#aa341c",
+    startDark: "#ff8266", endDark: "#f8f7f3",
   },
 };
 
@@ -75,7 +68,7 @@ export const styles = {
           ? colors.brand.textDark
           : colors.brand.textLight,
       transition: "background 0.4s ease, color 0.4s ease",
-      fontFamily: "'Inter', sans-serif",
+      fontFamily: "var(--sans)",
       minHeight: "100vh",
     },
   }),
@@ -84,24 +77,21 @@ export const styles = {
 export const hoverStyles = {
   brandHover: {
     _hover: {
-      bgGradient: "linear(to-r, #EED484, #EED484)", // gold — palette RESCOE
-      transform: "scale(1.05)",
-      transition: "all 0.3s ease-in-out",
-      boxShadow: "0 0 12px rgba(238, 212, 132, 0.5)", // halo or/gold
+      bg: "#9b2914", color:"white",
     },
   },
 };
 
 export const brandHover = {
-  transform: "translateY(-3px) scale(1.05)",
+  transform: "translateY(-2px)",
   transition: "all 0.3s ease",
-  shadow: "xl",
+  shadow: "sm",
 };
 
 
 export const effects = {
-  glowLight: "0 0 25px rgba(1, 28, 57, 0.5)",      // navy glow — light mode
-  glowDark: "0 0 25px rgba(238, 212, 132, 0.6)",    // gold glow — dark mode
+  glowLight: "none",
+  glowDark: "none",
 };
 
 
@@ -117,7 +107,7 @@ export const components = {
       bg:
         props.colorMode === "light"
           ? "rgba(255, 255, 255, 0.8)"
-          : "rgba(17, 25, 40, 0.75)",
+          : "#282723",
       borderRadius: "2xl",
       boxShadow:
         props.colorMode === "light"
@@ -133,38 +123,14 @@ export const components = {
   },
 
   Button: {
-    variants: {
-      solid: (props: StyleFunctionProps) => ({
-        bgGradient:
-          props.colorMode === "light"
-            ? `linear(to-r, ${colors.brand.blue}, ${colors.brand.blue})`
-            : `linear(to-r, ${colors.brand.blue}, ${colors.brand.blue})`,
-        color: "white",
-        fontWeight: "bold",
-        _hover: {
-          transform: "scale(1.05)",
-          boxShadow:
-            props.colorMode === "light"
-              ? "0 0 10px rgba(0,0,0,0.1)"
-              : "0 0 10px rgba(255,255,255,0.2)",
-        },
-      }),
-    },
+    baseStyle: {borderRadius:"2px", fontWeight:600, letterSpacing:"-.01em", _focusVisible:{outline:"3px solid #d05538",outlineOffset:3}},
+    variants:{solid:{bg:"brand.blue",color:"white",_hover:{bg:"#84200e"}}}
   },
-
-  // 🌟 Style global pour tous les Heading
   Heading: {
     baseStyle: (props: StyleFunctionProps) => ({
-      bgGradient:
-        props.colorMode === "light"
-          ? `linear(to-r, ${colors.brand.navy}, ${colors.brand.navy})`
-          : `linear(to-r, ${colors.brand.gold}, ${colors.brand.gold})`,
-      bgClip: "text",
-      fontWeight: "extrabold",
-      letterSpacing: "wide",
-      lineHeight: "shorter",
-      textTransform: "uppercase",
-      transition: "color 0.3s ease, background 0.3s ease",
+      color: props.colorMode==="light"?colors.brand.navy:colors.brand.cream,
+      fontFamily:"var(--display)", fontWeight:400, letterSpacing:"-.032em",lineHeight:"1.12",
+      textTransform:"none",
     }),
     sizes: {
       xl: { fontSize: ["3xl", "4xl", "5xl"] },

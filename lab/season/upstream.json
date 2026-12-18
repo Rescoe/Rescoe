@@ -1,0 +1,11 @@
+{
+  "IReward.sol": "3d5451e0f0a4edce23fc1cc45b8701133572c6f44cdb0874d0fc7fcdbba7d945",
+  "ICollectionFactory.sol": "c79af32ce87a598606c781b5ab7b01fbe7a5698bb6741e9fff10c3af36258fec",
+  "AdhesionRescoe.sol": "7594534f2cd32722ef45c8cbc56ebac7f53f56f6fbe8ad2c79ec42986c6c94cd",
+  "InsectImageStorageV3.sol": "3217f5134d4e1142fe731ebbc635012d2216ea858674c1dc4369e38494d8e34f",
+  "ArtImageStorage.sol": "3e8618b6c3d724c392c28a6f19a6ddc6002390f74ee4ad52283938179a18ef7b",
+  "HaikuEditions.sol": "7a67f62a1de31fe86c4904696f41e1db4e189c8000fcec218f9e532b091ab483",
+  "ArtNFTV2.sol": "11103a3745237213a9d81bcb0edeb90d6653a85bd7406c4a2e9329aa46159d28",
+  "PoetryFactory.sol": "264c3eaa33b8a723fe130fe6f0ff45bb677b3c0d7f23399f90c7b8d9199e86ce",
+  "ResCoellectionManager.sol": "6ee4849ec61b577967c17241a828e11f880efc547444c23ff83911dd4532f7e6"
+}

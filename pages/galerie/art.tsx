@@ -1,3 +1,5 @@
+import {isSeason} from "@/lib/season";
+import Practice from "@/components/containers/home/Practice";
 /**
  * /galerie/art — Galerie des œuvres d'art (ISR)
  *
@@ -47,7 +49,7 @@ const ERC721ART = ({
 }: InferGetStaticPropsType<typeof getStaticProps>) => {
   return (
     <Default pageName="1/1 Collection">
-      <UniqueArtGalerie initialCollections={initialCollections} />
+      {isSeason()?<><Practice kind="Art"/><details className="collection-index"><summary>Parcourir les collections</summary><UniqueArtGalerie initialCollections={initialCollections} /></details></>:<UniqueArtGalerie initialCollections={initialCollections} />}
     </Default>
   );
 };

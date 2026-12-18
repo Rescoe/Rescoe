@@ -37,3 +37,13 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+!/lab/*.sol
+/lab/node_modules/
+/lab/private/
+/lab/cache/
+/lab/artifacts/
+/isolated-build/
+
+!/lab/season/*.sol
+/lab/build-season/

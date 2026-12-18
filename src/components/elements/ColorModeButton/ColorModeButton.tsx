@@ -13,7 +13,7 @@ const ColorModeButton = () => {
 
   return (
     <Button
-      size="sm"
+      size="sm" aria-label={colorMode==="light"?"Mode sombre":"Mode clair"}
       onClick={toggleColorMode}
       variant="ghost"       // enlève la bulle
       bg="transparent"      // supprime tout fond
@@ -21,7 +21,7 @@ const ColorModeButton = () => {
       _active={{ bg: 'transparent' }}
       _focus={{ boxShadow: 'none' }} // pas de contour
     >
-      {colorMode === 'light' ? <SunIcon /> : <MoonIcon />}
+      {colorMode === 'light' ? <MoonIcon /> : <SunIcon />}
     </Button>
 
   );

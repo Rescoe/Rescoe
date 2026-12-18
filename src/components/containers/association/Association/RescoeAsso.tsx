@@ -1,3 +1,4 @@
+import { isSeason } from "@/lib/season";
 import React from 'react';
 import {
   Box, Container, VStack, Heading, Text, Grid, Button, Icon,
@@ -21,17 +22,17 @@ const RoadmapItem = ({ period, title, description, progress }: RoadmapItemProps)
 
   <Box
     p={6}
-    borderRadius="2xl"
-    bg="rgba(1, 28, 57, 0.85)"
+    borderRadius="0"
+    bg="var(--wash)"
     border="1px solid"
-    borderColor="brand.mauve"
+    borderColor="var(--rule)"
     transition="all 0.3s ease"
-    _hover={{ transform: 'translateY(-4px)', boxShadow: '0 0 25px rgba(238,212,132,0.25)' }}
+    _hover={{borderColor:"var(--ember)"}}
   >
-    <Text fontSize="sm" color="brand.gold" mb={1}>{period}</Text>
-    <Text fontSize="lg" fontWeight="bold" color="brand.cream" mb={2}>{title}</Text>
-    <Text fontSize="sm" color="brand.cream" opacity={0.85} mb={4}>{description}</Text>
-    <Progress value={progress} size="sm" borderRadius="full" colorScheme="yellow" sx={{ "& > div": { background: "linear-gradient(to-r, #FFEDA6, #EED484)" } }} />
+    <Text fontSize="sm" color="var(--quiet)" mb={1}>{period}</Text>
+    <Text fontSize="lg" fontWeight="bold" color="var(--ink)" mb={2}>{title}</Text>
+    <Text fontSize="sm" color="var(--ink)" opacity={0.85} mb={4}>{description}</Text>
+    <Progress value={progress} size="sm" borderRadius="full" colorScheme="red" sx={{ "& > div": { background: "var(--ember)" } }} />
   </Box>
 );
 
@@ -39,29 +40,23 @@ const AssociationPage = () => {
   const isMobile = useBreakpointValue({ base: true, md: false });
 
   return (
-    <Box minH="100vh" bg="brand.navy" color="brand.cream" overflow="hidden">
-      {/* Decorative gradients */}
-      <Box position="absolute" top="-120px" right="-120px" w="320px" h="320px" borderRadius="full"
-        bgGradient="radial(brand.mauve, transparent 70%)" opacity={0.12} />
-      <Box position="absolute" bottom="-160px" left="-120px" w="420px" h="420px" borderRadius="full"
-        bgGradient="radial(brand.gold, transparent 70%)" opacity={0.08} />
-
+    <Box className="association-page" minH="100vh" position="relative">
       <Container maxW="container.xl" py={{ base: 10, md: 20 }} position="relative">
 
         {/* HERO */}
         <SlideFade in offsetY={-20}>
-          <VStack spacing={6} textAlign="center" mb={20}>
-            <Heading size={{ base: '2xl', md: '4xl' }}
-              bgGradient="linear(to-r, brand.gold, brand.mauve)" bgClip="text">
+          <VStack className="association-title" spacing={6} align="start" textAlign="left" mb={20}>
+            <div className="eyebrow">L’association　/　Depuis 2018</div>
+            <Heading as="h1" size={{ base: '2xl', md: '4xl' }}
+              color="var(--ink)">
               RESCOE
             </Heading>
-            <Heading size={{ base: 'md', md: 'xl' }} color="brand.gold" fontWeight="medium">
+            <Heading size={{ base: 'md', md: 'xl' }} color="var(--quiet)" fontWeight="medium">
               Réseau Expérimental Solidaire de Crypto-Œuvres Émergentes
             </Heading>
             <Text maxW="3xl" fontSize={{ base: 'md', md: 'lg' }} lineHeight="tall">
               Depuis 2018, RESCOE explore les liens entre art, technologie et collectif.
-              Aujourd’hui, l’application est fonctionnelle : mint de poésie et d’œuvres visuelles,
-              architecture blockchain modulaire, contrats robustes et système d’évolution opérationnel.
+              Les adhérents y publient des images, des poèmes et des œuvres génératives. La visite est ouverte à toutes et tous.
             </Text>
             {/*}
             <Flex gap={4} direction={{ base: 'column', sm: 'row' }}>
@@ -69,7 +64,7 @@ const AssociationPage = () => {
                 bgGradient="linear(to-r, brand.mauve, brand.blue)" color="white">
                 Découvrir le projet
               </Button>
-              <Button size="lg" px={10} borderRadius="full" variant="outline" borderColor="brand.mauve">
+              <Button size="lg" px={10} borderRadius="full" variant="outline" borderColor="var(--rule)">
                 Devenir membre
               </Button>
             </Flex>
@@ -81,7 +76,7 @@ const AssociationPage = () => {
         <SlideFade in offsetY={20} delay={0.1}>
           <Box mb={20} maxW="4xl" mx="auto" textAlign="center">
             <Heading size="2xl" mb={6}
-              bgGradient="linear(to-r, brand.gold, brand.mauve)" bgClip="text">
+              color="var(--ink)">
               8 ans d’histoire, sans raccourci
             </Heading>
             <Text fontSize="md" lineHeight="tall" opacity={0.9}>
@@ -104,15 +99,15 @@ const AssociationPage = () => {
 
         {/* ROADMAP */}
         <SlideFade in offsetY={20} delay={0.2}>
-          <Box mb={24} p={10} borderRadius="3xl"
-            bg="rgba(1, 28, 57, 0.85)" border="1px solid" borderColor="brand.mauve">
+          <Box mb={24} p={{base:4,md:10}} borderRadius="0"
+            bg="var(--wash)" border="1px solid" borderColor="var(--rule)">
             <Flex align="center" mb={8} gap={4} flexWrap="wrap">
               <Tag size="lg" borderRadius="full" bg="brand.gold" color="brand.navy">
                 <TagLeftIcon as={FaHandsHelping} />
                 <TagLabel>Bénévoles bienvenus</TagLabel>
               </Tag>
-              <Heading size="xl" bgGradient="linear(to-r, brand.gold, brand.mauve)" bgClip="text">
-                Roadmap réaliste
+              <Heading size="xl" color="var(--ink)">
+                Projets et calendrier
               </Heading>
             </Flex>
 
@@ -149,24 +144,24 @@ const AssociationPage = () => {
         <SlideFade in offsetY={20} delay={0.3}>
           <Box mb={24}>
             <Heading size="2xl" textAlign="center" mb={12}
-              bgGradient="linear(to-r, brand.gold, brand.mauve)" bgClip="text">
+              color="var(--ink)">
               Ce que fait RESCOE
             </Heading>
-            <Grid templateColumns={{ base: '1fr', md: 'repeat(2, 1fr)' }} gap={8}>
-              <Box p={8} borderRadius="2xl" bg="rgba(1, 28, 57, 0.75)" border="1px solid" borderColor="brand.mauve">
+            <Grid templateColumns={{ base: '1fr', md: 'repeat(2, 1fr)' }} gap={{base:4,md:8}}>
+              <Box p={{base:4,md:8}} borderRadius="0" bg="var(--wash)" border="1px solid" borderColor="var(--rule)">
                 <Flex align="center" mb={4}>
                   <Icon as={FaCalendarAlt} boxSize={8} color="brand.mauve" mr={3} />
-                  <Heading size="md" color="brand.gold">Ateliers & transmission</Heading>
+                  <Heading size="md" color="var(--quiet)">Ateliers & transmission</Heading>
                 </Flex>
                 <Text fontSize="sm" lineHeight="tall" opacity={0.9}>
                   Initiations Web3, mint poétique et artistique,
                   accompagnement d’artistes éloignés des outils numériques.
                 </Text>
               </Box>
-              <Box p={8} borderRadius="2xl" bg="rgba(1, 28, 57, 0.75)" border="1px solid" borderColor="brand.mauve">
+              <Box p={{base:4,md:8}} borderRadius="0" bg="var(--wash)" border="1px solid" borderColor="var(--rule)">
                 <Flex align="center" mb={4}>
                   <Icon as={FaStore} boxSize={8} color="brand.mauve" mr={3} />
-                  <Heading size="md" color="brand.gold">Galerie hybride</Heading>
+                  <Heading size="md" color="var(--quiet)">Galerie hybride</Heading>
                 </Flex>
                 <Text fontSize="sm" lineHeight="tall" opacity={0.9}>
                   Œuvres numériques, impressions, expositions physiques
@@ -179,11 +174,11 @@ const AssociationPage = () => {
 
         {/* CTA */}
         <SlideFade in offsetY={20} delay={0.4}>
-          <Box textAlign="center" p={14} borderRadius="3xl"
-            bgGradient="linear(to-r, rgba(1,28,57,0.85), brand.navy)"
-            border="1px solid" borderColor="brand.mauve">
+          <Box textAlign="center" p={{base:4,md:14}} borderRadius="0"
+            bg="var(--wash)"
+            border="1px solid" borderColor="var(--rule)">
             <Heading size="2xl" mb={6}
-              bgGradient="linear(to-r, brand.gold, brand.mauve)" bgClip="text">
+              color="var(--ink)">
               Et maintenant ?
             </Heading>
             <Text maxW="2xl" mx="auto" mb={10} fontSize="lg" lineHeight="tall">
@@ -194,21 +189,21 @@ const AssociationPage = () => {
             <Flex justify="center" gap={6} direction={{ base: 'column', sm: 'row' }}>
               <Button
               as={NextLink}
-              href="/adhesion"
+              href={isSeason()?"/saison":"/adhesion"}
               size="lg"
-              px={12}
+              px={{base:4,md:12}}
               borderRadius="full"
               bgGradient="linear(to-r, brand.mauve, brand.blue)" color="white">
-                Rejoignez nous
+                Rejoignez-nous
               </Button>
               <Button
               as={NextLink}
               href="/association/contact"
               size="lg"
-              px={12}
+              px={{base:4,md:12}}
               borderRadius="full"
               bgGradient="linear(to-r, brand.mauve, brand.blue)" color="white">
-                Contactez nous
+                Contactez-nous
               </Button>
 
             </Flex>
@@ -416,10 +411,10 @@ const TechCard = ({ icon, title, description, delay = 0 }: TechCardProps) => (
           color="brand.mauve"
           textShadow="0 0 15px rgba(180, 166, 213, 0.5)"
         />
-        <Heading as="h3" size="md" color="brand.gold">
+        <Heading as="h3" size="md" color="var(--quiet)">
           {title}
         </Heading>
-        <Text color="brand.cream" fontSize="md" lineHeight="tall">
+        <Text color="var(--ink)" fontSize="md" lineHeight="tall">
           {description}
         </Text>
       </VStack>
@@ -440,10 +435,10 @@ const ContractCard = ({ title, description, features, delay = 0 }: ContractCardP
   <SlideFade in={true} offsetY={20} delay={delay}>
     <Box
       p={6}
-      borderRadius="2xl"
+      borderRadius="0"
       bg="rgba(1, 28, 57, 0.7)"
       border="1px solid"
-      borderColor="brand.mauve"
+      borderColor="var(--rule)"
       boxShadow="0 0 25px rgba(180, 166, 213, 0.2)"
       transition="all 0.3s ease"
       _hover={{
@@ -453,17 +448,17 @@ const ContractCard = ({ title, description, features, delay = 0 }: ContractCardP
       }}
     >
       <VStack align="start" spacing={4}>
-        <Heading as="h3" size="lg" bgGradient="linear(to-r, brand.gold, brand.mauve)" bgClip="text">
+        <Heading as="h3" size="lg" color="var(--ink)">
           {title}
         </Heading>
-        <Text color="brand.cream" fontSize="md">
+        <Text color="var(--ink)" fontSize="md">
           {description}
         </Text>
         <VStack align="start" spacing={2} mt={2}>
           {features.map((feature, idx) => (
             <HStack key={idx} spacing={2}>
-              <Icon as={FaCheckCircle} color="brand.gold" />
-              <Text color="brand.cream" fontSize="sm">{feature}</Text>
+              <Icon as={FaCheckCircle} color="var(--quiet)" />
+              <Text color="var(--ink)" fontSize="sm">{feature}</Text>
             </HStack>
           ))}
         </VStack>
@@ -489,7 +484,7 @@ const StatCard = ({ label, value, icon, trend, delay = 0 }: StatCardProps) => (
       borderRadius="xl"
       bg="rgba(1, 28, 57, 0.6)"
       border="1px solid"
-      borderColor="brand.mauve"
+      borderColor="var(--rule)"
       transition={{ duration: 0.3 } as any } // Utilisation d'un objet pour définir la durée
       _hover={{
         transform: "translateY(-3px)",
@@ -499,12 +494,12 @@ const StatCard = ({ label, value, icon, trend, delay = 0 }: StatCardProps) => (
     >
       <VStack align="start" spacing={3}>
         <HStack justifyContent="space-between" width="100%">
-          <Text color="brand.cream" fontSize="sm" fontWeight="medium">
+          <Text color="var(--ink)" fontSize="sm" fontWeight="medium">
             {label}
           </Text>
           <Icon as={icon} boxSize={5} color="brand.mauve" />
         </HStack>
-        <Heading as="h3" size="xl" color="brand.gold">
+        <Heading as="h3" size="xl" color="var(--quiet)">
           {value}
         </Heading>
         {trend && (
@@ -562,8 +557,8 @@ const ArchitectureDiagram = () => {
   ];
 
   return (
-    <Box position="relative" p={6} borderRadius="2xl" bg="rgba(1, 28, 57, 0.7)" border="1px solid" borderColor="brand.mauve">
-      <Heading as="h3" size="lg" mb={6} textAlign="center" bgGradient="linear(to-r, brand.gold, brand.mauve)" bgClip="text">
+    <Box position="relative" p={6} borderRadius="0" bg="rgba(1, 28, 57, 0.7)" border="1px solid" borderColor="var(--rule)">
+      <Heading as="h3" size="lg" mb={6} textAlign="center" color="var(--ink)">
         Architecture Technique Web3
       </Heading>
 
@@ -579,8 +574,8 @@ const ArchitectureDiagram = () => {
         ))}
       </Grid>
 
-      <Box position="relative" mt={8} p={6} borderRadius="xl" bg="rgba(1, 28, 57, 0.5)">
-        <Heading as="h4" size="md" mb={4} color="brand.gold">
+      <Box position="relative" mt={8} p={6} borderRadius="xl" bg="var(--wash)">
+        <Heading as="h4" size="md" mb={4} color="var(--quiet)">
           Flux de création d'une collection
         </Heading>
 
@@ -630,22 +625,22 @@ const ArchitectureDiagram = () => {
 
           <Flex mt={8} justify="space-between" width="100%">
             <Box width="23%">
-              <Text fontSize="sm" color="brand.cream" textAlign="center">
+              <Text fontSize="sm" color="var(--ink)" textAlign="center">
                 L'utilisateur demande à créer une collection via son adresse Ethereum
               </Text>
             </Box>
             <Box width="23%">
-              <Text fontSize="sm" color="brand.cream" textAlign="center">
+              <Text fontSize="sm" color="var(--ink)" textAlign="center">
                 Vérification des droits via le contrat d'adhésion et gestion des métadonnées
               </Text>
             </Box>
             <Box width="23%">
-              <Text fontSize="sm" color="brand.cream" textAlign="center">
+              <Text fontSize="sm" color="var(--ink)" textAlign="center">
                 Déploiement de la collection spécialisée via les sous-usines
               </Text>
             </Box>
             <Box width="23%">
-              <Text fontSize="sm" color="brand.cream" textAlign="center">
+              <Text fontSize="sm" color="var(--ink)" textAlign="center">
                 Collection opérationnelle avec ses propres contrats et interfaces
               </Text>
             </Box>
@@ -653,9 +648,9 @@ const ArchitectureDiagram = () => {
         </Flex>
       </Box>
 
-      <Box mt={8} p={4} borderRadius="xl" bg="rgba(1, 28, 57, 0.5)" borderLeft="4px solid" borderColor="brand.gold">
-        <Text color="brand.cream" fontSize="md" lineHeight="tall">
-          <Text as="span" fontWeight="bold" color="brand.gold">Note technique:</Text> L'architecture utilise une approche modulaire avec des contrats interconnectés permettant une grande flexibilité.
+      <Box mt={8} p={4} borderRadius="xl" bg="var(--wash)" borderLeft="4px solid" borderColor="brand.gold">
+        <Text color="var(--ink)" fontSize="md" lineHeight="tall">
+          <Text as="span" fontWeight="bold" color="var(--quiet)">Note technique:</Text> L'architecture utilise une approche modulaire avec des contrats interconnectés permettant une grande flexibilité.
           Le système de points déterminé par le contrat d'adhésion influence directement les capacités créatives des membres, créant un écosystème dynamique où
           la participation active est récompensée par des droits étendus dans l'écosystème RESCOE.
         </Text>
@@ -745,7 +740,7 @@ const AssociationPage = () => {
     <Box
       minH="100vh"
       bgGradient="linear(to-b, brand.navy, brand.navy)"
-      color="brand.cream"
+      color="var(--ink)"
       position="relative"
       overflowX="hidden"
     >
@@ -792,7 +787,7 @@ const AssociationPage = () => {
               maxW="3xl"
               mx="auto"
               mb={10}
-              color="brand.cream"
+              color="var(--ink)"
               lineHeight="tall"
             >
               RESCOE est une association innovante qui crée des passerelles entre l'art traditionnel et les nouvelles technologies
@@ -828,8 +823,8 @@ const AssociationPage = () => {
               <Button
                 size="lg"
                 variant="outline"
-                borderColor="brand.mauve"
-                color="brand.cream"
+                borderColor="var(--rule)"
+                color="var(--ink)"
                 fontWeight="medium"
                 px={8}
                 py={6}
@@ -881,23 +876,23 @@ const AssociationPage = () => {
 
             <Grid
               templateColumns={{ base: "1fr", lg: "1fr 1fr" }}
-              gap={10}
+              gap={{base:4,md:10}}
               alignItems="center"
             >
               <GridItem>
                 <VStack align="start" spacing={6}>
-                  <Heading as="h3" size="lg" color="brand.gold">
+                  <Heading as="h3" size="lg" color="var(--quiet)">
                     Une passerelle entre art et technologie
                   </Heading>
 
-                  <Text fontSize="lg" color="brand.cream" lineHeight="tall">
+                  <Text fontSize="lg" color="var(--ink)" lineHeight="tall">
                     RESCOE a été fondée pour répondre à un constat simple : les artistes ont besoin d'outils accessibles
                     pour explorer les nouvelles frontières créatives que propose le Web3, sans se perdre dans la complexité
                     technique. Nous croyons qu'une véritable innovation artistique émerge lorsque la technologie sert la créativité,
                     et non l'inverse.
                   </Text>
 
-                  <Text fontSize="lg" color="brand.cream" lineHeight="tall">
+                  <Text fontSize="lg" color="var(--ink)" lineHeight="tall">
                     Notre vision est de créer un écosystème hybride où les œuvres numériques coexistent avec des
                     expériences physiques, où les artistes traditionnels et numériques collaborent, et où la blockchain
                     devient un outil de création et de partage plutôt qu'une barrière technique.
@@ -907,11 +902,11 @@ const AssociationPage = () => {
 
               <GridItem>
                 <Box
-                  borderRadius="2xl"
+                  borderRadius="0"
                   overflow="hidden"
                   boxShadow="0 20px 50px rgba(0, 0, 0, 0.5)"
                   border="1px solid"
-                  borderColor="brand.mauve"
+                  borderColor="var(--rule)"
                   position="relative"
                   height="100%"
                 >
@@ -929,21 +924,21 @@ const AssociationPage = () => {
                         <TagLabel>Notre Philosophie</TagLabel>
                       </Tag>
 
-                      <Text fontSize="lg" color="brand.cream" lineHeight="tall">
-                        <Text as="span" fontWeight="bold" color="brand.gold">Art avant technologie :</Text> La blockchain est un outil au service de la créativité, pas une fin en soi.
+                      <Text fontSize="lg" color="var(--ink)" lineHeight="tall">
+                        <Text as="span" fontWeight="bold" color="var(--quiet)">Art avant technologie :</Text> La blockchain est un outil au service de la créativité, pas une fin en soi.
                       </Text>
 
-                      <Text fontSize="lg" color="brand.cream" lineHeight="tall">
-                        <Text as="span" fontWeight="bold" color="brand.gold">Expérimentation responsable :</Text> Nous testons de nouvelles formes d'art sans oublier l'impact humain.
+                      <Text fontSize="lg" color="var(--ink)" lineHeight="tall">
+                        <Text as="span" fontWeight="bold" color="var(--quiet)">Expérimentation responsable :</Text> Nous testons de nouvelles formes d'art sans oublier l'impact humain.
                       </Text>
 
-                      <Text fontSize="lg" color="brand.cream" lineHeight="tall">
-                        <Text as="span" fontWeight="bold" color="brand.gold">Solidarité créative :</Text> Chaque artiste soutenu renforce l'ensemble de notre écosystème.
+                      <Text fontSize="lg" color="var(--ink)" lineHeight="tall">
+                        <Text as="span" fontWeight="bold" color="var(--quiet)">Solidarité créative :</Text> Chaque artiste soutenu renforce l'ensemble de notre écosystème.
                       </Text>
 
-                      <Divider my={4} borderColor="brand.mauve" />
+                      <Divider my={4} borderColor="var(--rule)" />
 
-                      <Text fontSize="md" color="brand.cream" fontStyle="italic">
+                      <Text fontSize="md" color="var(--ink)" fontStyle="italic">
                         "Nous ne construisons pas simplement une plateforme technique, nous cultivons un jardin où l'art et la technologie
                         peuvent pousser ensemble, nourris par la collaboration et l'expérimentation."
                       </Text>
@@ -990,7 +985,7 @@ const AssociationPage = () => {
 
             <Grid
               templateColumns={{ base: "1fr", md: "repeat(3, 1fr)" }}
-              gap={8}
+              gap={{base:4,md:8}}
             >
               {activities.map((activity, index) => (
                 <TechCard
@@ -1004,7 +999,7 @@ const AssociationPage = () => {
                     {activity.details.map((detail, idx) => (
                       <HStack key={idx} spacing={2}>
                         <Icon as={FaChevronRight} color="brand.mauve" boxSize={3} />
-                        <Text color="brand.cream" fontSize="sm">{detail}</Text>
+                        <Text color="var(--ink)" fontSize="sm">{detail}</Text>
                       </HStack>
                     ))}
                   </VStack>
@@ -1029,16 +1024,16 @@ const AssociationPage = () => {
 
             <Grid
               templateColumns={{ base: "1fr", md: "repeat(3, 1fr)" }}
-              gap={8}
+              gap={{base:4,md:8}}
             >
               {techStack.map((category, index) => (
                 <Box
                   key={index}
                   p={6}
-                  borderRadius="2xl"
+                  borderRadius="0"
                   bg="rgba(1, 28, 57, 0.7)"
                   border="1px solid"
-                  borderColor="brand.mauve"
+                  borderColor="var(--rule)"
                   transition="all 0.3s ease"
                   _hover={{
                     transform: "translateY(-5px)",
@@ -1046,7 +1041,7 @@ const AssociationPage = () => {
                     borderColor: "brand.gold"
                   }}
                 >
-                  <Heading as="h3" size="lg" mb={6} color="brand.gold">
+                  <Heading as="h3" size="lg" mb={6} color="var(--quiet)">
                     {category.category}
                   </Heading>
 
@@ -1055,8 +1050,8 @@ const AssociationPage = () => {
                       <HStack key={idx} spacing={4} width="100%">
                         <Icon as={item.icon} boxSize={6} color="brand.mauve" />
                         <VStack align="start" spacing={0}>
-                          <Text fontWeight="bold" color="brand.cream">{item.name}</Text>
-                          <Text fontSize="sm" color="brand.cream" opacity={0.8}>{item.description}</Text>
+                          <Text fontWeight="bold" color="var(--ink)">{item.name}</Text>
+                          <Text fontSize="sm" color="var(--ink)" opacity={0.8}>{item.description}</Text>
                         </VStack>
                       </HStack>
                     ))}
@@ -1070,10 +1065,10 @@ const AssociationPage = () => {
         <SlideFade in={true} offsetY={20} delay={0.7}>
           <Box
             mb={20}
-            borderRadius="3xl"
+            borderRadius="0"
             overflow="hidden"
             border="1px solid"
-            borderColor="brand.mauve"
+            borderColor="var(--rule)"
             bg="rgba(1, 28, 57, 0.7)"
           >
             <Grid
@@ -1081,7 +1076,7 @@ const AssociationPage = () => {
               gap={0}
             >
               <GridItem
-                p={10}
+                p={{base:4,md:10}}
                 bgGradient="linear(to-br, brand.navy, rgba(1, 28, 57, 0.9))"
               >
                 <VStack align="start" spacing={6}>
@@ -1090,11 +1085,11 @@ const AssociationPage = () => {
                     <TagLabel>Devenir Membre</TagLabel>
                   </Tag>
 
-                  <Heading as="h2" size="2xl" color="brand.gold">
+                  <Heading as="h2" size="2xl" color="var(--quiet)">
                     Rejoignez notre écosystème créatif
                   </Heading>
 
-                  <Text fontSize="lg" color="brand.cream" lineHeight="tall">
+                  <Text fontSize="lg" color="var(--ink)" lineHeight="tall">
                     En devenant membre de RESCOE, vous intégrez une communauté dynamique d'artistes et de créateurs
                     explorant les frontières entre art traditionnel et numérique. Votre adhésion soutient directement
                     nos missions tout en vous donnant accès à des ressources exclusives.
@@ -1102,33 +1097,33 @@ const AssociationPage = () => {
 
                   <VStack align="start" spacing={3} mt={4} width="100%">
                     <HStack spacing={3} width="100%">
-                      <Icon as={FaCheckCircle} color="brand.gold" boxSize={5} />
-                      <Text color="brand.cream">Accès à des formations exclusives sur le Web3 et l'art numérique</Text>
+                      <Icon as={FaCheckCircle} color="var(--quiet)" boxSize={5} />
+                      <Text color="var(--ink)">Accès à des formations exclusives sur le Web3 et l'art numérique</Text>
                     </HStack>
                     <HStack spacing={3} width="100%">
-                      <Icon as={FaCheckCircle} color="brand.gold" boxSize={5} />
-                      <Text color="brand.cream">Possibilité de créer vos propres collections NFT via notre plateforme</Text>
+                      <Icon as={FaCheckCircle} color="var(--quiet)" boxSize={5} />
+                      <Text color="var(--ink)">Possibilité de créer vos propres collections NFT via notre plateforme</Text>
                     </HStack>
                     <HStack spacing={3} width="100%">
-                      <Icon as={FaCheckCircle} color="brand.gold" boxSize={5} />
-                      <Text color="brand.cream">Participation aux événements et expositions physiques et numériques</Text>
+                      <Icon as={FaCheckCircle} color="var(--quiet)" boxSize={5} />
+                      <Text color="var(--ink)">Participation aux événements et expositions physiques et numériques</Text>
                     </HStack>
                     <HStack spacing={3} width="100%">
-                      <Icon as={FaCheckCircle} color="brand.gold" boxSize={5} />
-                      <Text color="brand.cream">Mise en relation avec d'autres artistes et professionnels du secteur</Text>
+                      <Icon as={FaCheckCircle} color="var(--quiet)" boxSize={5} />
+                      <Text color="var(--ink)">Mise en relation avec d'autres artistes et professionnels du secteur</Text>
                     </HStack>
                   </VStack>
                 </VStack>
               </GridItem>
 
               <GridItem
-                p={10}
+                p={{base:4,md:10}}
                 bgGradient="linear(to-tl, rgba(1, 28, 57, 0.9), brand.navy)"
                 borderLeft={{ md: "1px solid" }}
-                borderColor="brand.mauve"
+                borderColor="var(--rule)"
               >
                 <VStack align="start" spacing={6}>
-                  <Heading as="h3" size="lg" color="brand.gold">
+                  <Heading as="h3" size="lg" color="var(--quiet)">
                     Processus d'adhésion
                   </Heading>
 
@@ -1172,8 +1167,8 @@ const AssociationPage = () => {
                           {step.step}
                         </Box>
                         <VStack align="start" spacing={1}>
-                          <Text fontWeight="bold" color="brand.cream">{step.title}</Text>
-                          <Text fontSize="sm" color="brand.cream" opacity={0.8}>{step.description}</Text>
+                          <Text fontWeight="bold" color="var(--ink)">{step.title}</Text>
+                          <Text fontSize="sm" color="var(--ink)" opacity={0.8}>{step.description}</Text>
                         </VStack>
                       </HStack>
                     ))}
@@ -1216,28 +1211,28 @@ const AssociationPage = () => {
             </Heading>
 
             <Box
-              borderRadius="2xl"
+              borderRadius="0"
               overflow="hidden"
               border="1px solid"
-              borderColor="brand.mauve"
+              borderColor="var(--rule)"
               bg="rgba(1, 28, 57, 0.7)"
             >
               <Grid
                 templateColumns={{ base: "1fr", md: "1fr 1fr" }}
                 gap={0}
               >
-                <GridItem p={8}>
+                <GridItem p={{base:4,md:8}}>
                   <VStack align="start" spacing={6}>
                     <Tag size="lg" variant="solid" bg="brand.mauve" color="brand.navy" borderRadius="full" px={4} py={2}>
                       <TagLeftIcon as={FaRegGem} />
                       <TagLabel>Modèle Économique</TagLabel>
                     </Tag>
 
-                    <Heading as="h3" size="xl" color="brand.gold">
+                    <Heading as="h3" size="xl" color="var(--quiet)">
                       Un écosystème viable et durable
                     </Heading>
 
-                    <Text fontSize="lg" color="brand.cream" lineHeight="tall">
+                    <Text fontSize="lg" color="var(--ink)" lineHeight="tall">
                       RESCOE fonctionne en synergie avec une SAS partenaire qui assure la pérennité économique du projet
                       tout en permettant à l'association de rester fidèle à ses valeurs artistiques et solidaires.
                     </Text>
@@ -1248,16 +1243,16 @@ const AssociationPage = () => {
                           <AccordionButton
                             p={4}
                             borderRadius="lg"
-                            bg="rgba(1, 28, 57, 0.5)"
+                            bg="var(--wash)"
                             _hover={{ bg: "rgba(180, 166, 213, 0.1)" }}
                           >
-                            <Box flex="1" textAlign="left" fontWeight="bold" color="brand.cream">
+                            <Box flex="1" textAlign="left" fontWeight="bold" color="var(--ink)">
                               Rôle de la SAS
                             </Box>
                             <AccordionIcon color="brand.mauve" />
                           </AccordionButton>
                         </h2>
-                        <AccordionPanel pb={4} color="brand.cream">
+                        <AccordionPanel pb={4} color="var(--ink)">
                           La SAS développe et commercialise les solutions techniques créées pour RESCOE.
                           Chaque brique technique (contrats d'adhésion, gestion de collections, etc.) est
                           vendue à d'autres organisations (associations, clubs sportifs, etc.) qui souhaitent
@@ -1270,16 +1265,16 @@ const AssociationPage = () => {
                           <AccordionButton
                             p={4}
                             borderRadius="lg"
-                            bg="rgba(1, 28, 57, 0.5)"
+                            bg="var(--wash)"
                             _hover={{ bg: "rgba(180, 166, 213, 0.1)" }}
                           >
-                            <Box flex="1" textAlign="left" fontWeight="bold" color="brand.cream">
+                            <Box flex="1" textAlign="left" fontWeight="bold" color="var(--ink)">
                               Modèle économique
                             </Box>
                             <AccordionIcon color="brand.mauve" />
                           </AccordionButton>
                         </h2>
-                        <AccordionPanel pb={4} color="brand.cream">
+                        <AccordionPanel pb={4} color="var(--ink)">
                           <VStack align="start" spacing={2}>
                             <HStack spacing={2}>
                               <Icon as={FaChevronRight} color="brand.mauve" />
@@ -1302,16 +1297,16 @@ const AssociationPage = () => {
                           <AccordionButton
                             p={4}
                             borderRadius="lg"
-                            bg="rgba(1, 28, 57, 0.5)"
+                            bg="var(--wash)"
                             _hover={{ bg: "rgba(180, 166, 213, 0.1)" }}
                           >
-                            <Box flex="1" textAlign="left" fontWeight="bold" color="brand.cream">
+                            <Box flex="1" textAlign="left" fontWeight="bold" color="var(--ink)">
                               Impact pour RESCOE
                             </Box>
                             <AccordionIcon color="brand.mauve" />
                           </AccordionButton>
                         </h2>
-                        <AccordionPanel pb={4} color="brand.cream">
+                        <AccordionPanel pb={4} color="var(--ink)">
                           Ce modèle permet à RESCOE de fonctionner sans dépendre de subventions extérieures,
                           tout en réinvestissant une partie des revenus dans des bourses pour les artistes
                           émergents et dans le développement de nouvelles fonctionnalités pour la communauté.
@@ -1322,24 +1317,24 @@ const AssociationPage = () => {
                 </GridItem>
 
                 <GridItem
-                  p={8}
-                  bgGradient="linear(to-br, rgba(1, 28, 57, 0.5), brand.navy)"
+                  p={{base:4,md:8}}
+                  bgGradient="linear(to-br, var(--wash), brand.navy)"
                   borderLeft={{ md: "1px solid" }}
-                  borderColor="brand.mauve"
+                  borderColor="var(--rule)"
                 >
                   <VStack align="start" spacing={6}>
-                    <Heading as="h3" size="lg" color="brand.gold">
+                    <Heading as="h3" size="lg" color="var(--quiet)">
                       Notre engagement technique
                     </Heading>
 
-                    <Text color="brand.cream" lineHeight="tall">
+                    <Text color="var(--ink)" lineHeight="tall">
                       Thibault a consacré plus de 500 heures de développement à construire l'écosystème RESCOE
                       avec une expertise technique solide en React et Solidity. Ce travail, qui aurait coûté
                       plus de 20 000€ s'il avait été externalisé, a été réalisé bénévolement pour l'association.
                     </Text>
 
                     <Box width="100%" mt={4}>
-                      <Text fontWeight="bold" color="brand.cream" mb={2}>Répartition du temps de développement</Text>
+                      <Text fontWeight="bold" color="var(--ink)" mb={2}>Répartition du temps de développement</Text>
                       <VStack align="start" spacing={3} width="100%">
                         {[
                           { label: "Contrats Solidity", value: 45, color: "brand.mauve" },
@@ -1349,7 +1344,7 @@ const AssociationPage = () => {
                         ].map((item, index) => (
                           <VStack align="start" spacing={1} width="100%" key={index}>
                             <HStack justifyContent="space-between" width="100%">
-                              <Text fontSize="sm" color="brand.cream">{item.label}</Text>
+                              <Text fontSize="sm" color="var(--ink)">{item.label}</Text>
                               <Text fontSize="sm" color={item.color}>{item.value}%</Text>
                             </HStack>
                             <Progress
@@ -1369,12 +1364,12 @@ const AssociationPage = () => {
                       mt={6}
                       p={5}
                       borderRadius="xl"
-                      bg="rgba(1, 28, 57, 0.5)"
+                      bg="var(--wash)"
                       borderLeft="4px solid"
                       borderColor="brand.gold"
                     >
-                      <Text color="brand.cream" lineHeight="tall">
-                        <Text as="span" fontWeight="bold" color="brand.gold">Objectif stratégique :</Text> La SAS permettra à Thibault et à son équipe de consacrer plus de temps au développement
+                      <Text color="var(--ink)" lineHeight="tall">
+                        <Text as="span" fontWeight="bold" color="var(--quiet)">Objectif stratégique :</Text> La SAS permettra à Thibault et à son équipe de consacrer plus de temps au développement
                         de RESCOE tout en assurant la viabilité économique du projet. C'est un modèle hybride
                         innovant où l'association reste le cœur créatif, tandis que la SAS assure la pérennité technique et financière.
                       </Text>
@@ -1389,11 +1384,11 @@ const AssociationPage = () => {
         <SlideFade in={true} offsetY={20} delay={0.9}>
           <Box
             textAlign="center"
-            p={10}
-            borderRadius="3xl"
+            p={{base:4,md:10}}
+            borderRadius="0"
             bgGradient="linear(to-r, rgba(1, 28, 57, 0.8), brand.navy)"
             border="1px solid"
-            borderColor="brand.mauve"
+            borderColor="var(--rule)"
             mb={16}
           >
             <Heading
@@ -1411,7 +1406,7 @@ const AssociationPage = () => {
               maxW="2xl"
               mx="auto"
               mb={10}
-              color="brand.cream"
+              color="var(--ink)"
               lineHeight="tall"
             >
               Que vous soyez artiste, développeur, ou simplement passionné par l'intersection entre art et technologie,
@@ -1445,8 +1440,8 @@ const AssociationPage = () => {
               <Button
                 size="lg"
                 variant="outline"
-                borderColor="brand.mauve"
-                color="brand.cream"
+                borderColor="var(--rule)"
+                color="var(--ink)"
                 fontWeight="medium"
                 px={8}
                 py={7}
@@ -1468,17 +1463,17 @@ const AssociationPage = () => {
         <ModalOverlay />
         <ModalContent
           bg="brand.navy"
-          color="brand.cream"
-          borderRadius="2xl"
+          color="var(--ink)"
+          borderRadius="0"
           border="1px solid"
-          borderColor="brand.mauve"
+          borderColor="var(--rule)"
         >
           <ModalHeader>
-            <Heading as="h3" size="lg" color="brand.gold">
+            <Heading as="h3" size="lg" color="var(--quiet)">
               Découvrez notre écosystème RESCOE
             </Heading>
           </ModalHeader>
-          <ModalCloseButton color="brand.cream" />
+          <ModalCloseButton color="var(--ink)" />
           <ModalBody>
             <VStack align="start" spacing={4}>
               <Text lineHeight="tall">
@@ -1486,61 +1481,61 @@ const AssociationPage = () => {
                 l'art traditionnel et numérique à travers la technologie blockchain.
               </Text>
 
-              <Box width="100%" p={4} borderRadius="lg" bg="rgba(1, 28, 57, 0.5)">
-                <Heading as="h4" size="md" mb={3} color="brand.gold">
+              <Box width="100%" p={4} borderRadius="lg" bg="var(--wash)">
+                <Heading as="h4" size="md" mb={3} color="var(--quiet)">
                   Pour les artistes
                 </Heading>
                 <VStack align="start" spacing={2}>
                   <HStack spacing={2}>
-                    <Icon as={FaCheckCircle} color="brand.gold" />
+                    <Icon as={FaCheckCircle} color="var(--quiet)" />
                     <Text>Accès à des outils techniques simplifiés pour créer sur le Web3</Text>
                   </HStack>
                   <HStack spacing={2}>
-                    <Icon as={FaCheckCircle} color="brand.gold" />
+                    <Icon as={FaCheckCircle} color="var(--quiet)" />
                     <Text>Formation personnalisée selon votre niveau technique</Text>
                   </HStack>
                   <HStack spacing={2}>
-                    <Icon as={FaCheckCircle} color="brand.gold" />
+                    <Icon as={FaCheckCircle} color="var(--quiet)" />
                     <Text>Plateforme de vente avec commission réduite (10%)</Text>
                   </HStack>
                 </VStack>
               </Box>
 
-              <Box width="100%" p={4} borderRadius="lg" bg="rgba(1, 28, 57, 0.5)">
-                <Heading as="h4" size="md" mb={3} color="brand.gold">
+              <Box width="100%" p={4} borderRadius="lg" bg="var(--wash)">
+                <Heading as="h4" size="md" mb={3} color="var(--quiet)">
                   Pour la communauté
                 </Heading>
                 <VStack align="start" spacing={2}>
                   <HStack spacing={2}>
-                    <Icon as={FaCheckCircle} color="brand.gold" />
+                    <Icon as={FaCheckCircle} color="var(--quiet)" />
                     <Text>Événements réguliers (physiques et numériques)</Text>
                   </HStack>
                   <HStack spacing={2}>
-                    <Icon as={FaCheckCircle} color="brand.gold" />
+                    <Icon as={FaCheckCircle} color="var(--quiet)" />
                     <Text>Espace de collaboration entre artistes traditionnels et numériques</Text>
                   </HStack>
                   <HStack spacing={2}>
-                    <Icon as={FaCheckCircle} color="brand.gold" />
+                    <Icon as={FaCheckCircle} color="var(--quiet)" />
                     <Text>Publications hybrides (fanzines physiques + contenus numériques)</Text>
                   </HStack>
                 </VStack>
               </Box>
 
-              <Box width="100%" p={4} borderRadius="lg" bg="rgba(1, 28, 57, 0.5)">
-                <Heading as="h4" size="md" mb={3} color="brand.gold">
+              <Box width="100%" p={4} borderRadius="lg" bg="var(--wash)">
+                <Heading as="h4" size="md" mb={3} color="var(--quiet)">
                   Pour l'innovation
                 </Heading>
                 <VStack align="start" spacing={2}>
                   <HStack spacing={2}>
-                    <Icon as={FaCheckCircle} color="brand.gold" />
+                    <Icon as={FaCheckCircle} color="var(--quiet)" />
                     <Text>Architecture technique open-source partagée avec la communauté</Text>
                   </HStack>
                   <HStack spacing={2}>
-                    <Icon as={FaCheckCircle} color="brand.gold" />
+                    <Icon as={FaCheckCircle} color="var(--quiet)" />
                     <Text>Expérimentations régulières avec de nouvelles technologies</Text>
                   </HStack>
                   <HStack spacing={2}>
-                    <Icon as={FaCheckCircle} color="brand.gold" />
+                    <Icon as={FaCheckCircle} color="var(--quiet)" />
                     <Text>Collaborations avec des institutions culturelles et éducatives</Text>
                   </HStack>
                 </VStack>
@@ -1553,14 +1548,14 @@ const AssociationPage = () => {
               mr={3}
               onClick={onClose}
               bgGradient="linear(to-r, brand.mauve, brand.blue)"
-              color="brand.cream"
+              color="var(--ink)"
               _hover={{ opacity: 0.9 }}
             >
               Fermer
             </Button>
             <Button
               variant="ghost"
-              color="brand.cream"
+              color="var(--ink)"
               _hover={{ bg: "rgba(180, 166, 213, 0.1)" }}
               onClick={() => {
                 onClose();

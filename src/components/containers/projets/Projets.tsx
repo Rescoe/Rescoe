@@ -1,15 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import {
-  Box,
-  VStack,
-  Text,
-  Spinner,
-  HStack,
-  Badge,
-  SimpleGrid,
-} from "@chakra-ui/react";
+import { Box, VStack, Text, Spinner, HStack, Badge, SimpleGrid } from "@chakra-ui/react";
 
 type MessageItem = {
   id: string;
@@ -60,13 +52,7 @@ function MetaItem({ label, value }: { label: string; value?: string | null }) {
   );
 }
 
-export default function Projets({
-  channelId,
-  limit = 20,
-}: {
-  channelId: string;
-  limit?: number;
-}) {
+export default function Projets({ channelId, limit = 20 }: { channelId: string; limit?: number }) {
   const [messages, setMessages] = useState<MessageItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -79,15 +65,64 @@ export default function Projets({
         setLoading(true);
         setError("");
 
-        const res = await fetch(
-          `/api/discord-feed?channelId=${encodeURIComponent(channelId)}&limit=${limit}`,
-          { cache: "no-store" }
-        );
+        const res = await fetch(`/api/channel/${encodeURIComponent(channelId)}?limit=${limit}`, {
+          cache: "no-store",
+        });
+        if (!res.ok) throw Error("Flux indisponible");
         const data = await res.json();
 
-        if (!data.ok) throw new Error(data.error || "Erreur API");
-
-        if (!cancelled) setMessages(data.messages || []);
+        if (!Array.isArray(data.messages)) throw Error("Format inconnu");
+        if (!cancelled)
+          setMessages(
+            data.messages.map(
+              (msg: {
+                id: string;
+                timestamp: string;
+                content: string;
+                author: MessageItem["author"];
+                attachments?: Array<{ id: string; filename: string; url: string; content_type?: string }>;
+                embeds?: Array<{
+                  title?: string;
+                  description?: string;
+                  image?: { url: string };
+                  thumbnail?: { url: string };
+                  url?: string;
+                }>;
+                parsed?: MessageItem["parsed"];
+              }): MessageItem => ({
+                id: msg.id,
+                timestamp: msg.timestamp,
+                rawContent: msg.content,
+                parsed: msg.parsed ?? {
+                  label: null,
+                  name: msg.embeds?.[0]?.title ?? null,
+                  artist: null,
+                  date: null,
+                  type: null,
+                  mode: null,
+                  forSale: null,
+                  uid: null,
+                  text: msg.content || msg.embeds?.[0]?.description || null,
+                },
+                author: { id: msg.author.id, username: msg.author.username, avatarUrl: null },
+                attachments: (msg.attachments || []).map((a) => ({
+                  id: a.id,
+                  name: a.filename,
+                  url: a.url,
+                  contentType: a.content_type ?? null,
+                  isImage: !!a.content_type?.startsWith("image/"),
+                  isGif: a.content_type === "image/gif",
+                })),
+                embeds: (msg.embeds || []).map((e) => ({
+                  title: e.title ?? null,
+                  description: e.description ?? null,
+                  image: e.image?.url ?? null,
+                  thumbnail: e.thumbnail?.url ?? null,
+                  url: e.url ?? null,
+                })),
+              }),
+            ),
+          );
       } catch (e: any) {
         if (!cancelled) setError(e.message || "Erreur inconnue");
       } finally {
@@ -113,11 +148,14 @@ export default function Projets({
   if (error) {
     return (
       <Box p={4} borderWidth="1px" borderRadius="xl">
-        <Text color="red.400">{error}</Text>
+        <Text role="status">
+          Les projets sont momentanément indisponibles. <a href="/galerie/art">Explorer la galerie →</a>
+        </Text>
       </Box>
     );
   }
 
+  if (!messages.length) return <p>Aucun projet publié pour le moment.</p>;
   return (
     <VStack spacing={8} align="stretch">
       {messages.map((msg) => {
@@ -128,13 +166,7 @@ export default function Projets({
           null;
 
         return (
-          <Box
-            key={msg.id}
-            p={{ base: 4, md: 6 }}
-            borderWidth="1px"
-            borderRadius="2xl"
-            boxShadow="md"
-          >
+          <Box key={msg.id} p={{ base: 4, md: 6 }} borderWidth="1px" borderRadius="2xl" boxShadow="md">
             <HStack spacing={3} mb={4} align="center">
               <Box
                 boxSize="40px"
@@ -153,7 +185,11 @@ export default function Projets({
             </HStack>
 
             <HStack spacing={2} mb={3} flexWrap="wrap">
-              {msg.parsed.label && <Badge bg="brand.gold" color="brand.navy" borderRadius="full">{msg.parsed.label}</Badge>}
+              {msg.parsed.label && (
+                <Badge bg="brand.gold" color="brand.navy" borderRadius="full">
+                  {msg.parsed.label}
+                </Badge>
+              )}
               {msg.parsed.type && <Badge colorScheme="blue">{msg.parsed.type}</Badge>}
               {msg.parsed.mode && <Badge colorScheme="green">{msg.parsed.mode}</Badge>}
               {msg.parsed.forSale && (

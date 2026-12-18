@@ -1,3 +1,4 @@
+import { collectionRow, isSeason, registryReads } from "@/lib/season";
 import { getReadProvider } from "@/utils/baseProvider";
 /**
  * collectionsData.ts — Logique de fetch collections partagée
@@ -38,7 +39,7 @@ function extractCID(uri: string): string | null {
 function serverIPFSUrl(uri: string): string | null {
   const cid = extractCID(uri);
   if (cid) return `https://ipfs.io/ipfs/${cid}`;
-  if (uri.startsWith("http")) return uri;
+
   return null;
 }
 
@@ -56,7 +57,7 @@ async function resolveCollectionImage(collectionUri: string): Promise<string> {
   try {
     const url = serverIPFSUrl(collectionUri);
     if (!url) return "";
-    const res = await fetch(url, { signal: AbortSignal.timeout(8000) });
+    const res = await fetch(url, { redirect: "error", signal: AbortSignal.timeout(8000) });
     if (!res.ok) return "";
     const meta = await res.json();
     return browserImageUrl(String(meta?.image ?? ""));
@@ -75,25 +76,26 @@ async function resolveCollectionImage(collectionUri: string): Promise<string> {
  */
 export async function fetchGalerieCollections(): Promise<GalerieCollection[]> {
   const registryAddress = process.env.NEXT_PUBLIC_RESCOLLECTIONS_CONTRACT;
-  const rpcUrl = process.env.NEXT_PUBLIC_URL_SERVER_MORALIS;
+  const rpcUrl = process.env.NEXT_PUBLIC_BASE_RPC_URL || process.env.NEXT_PUBLIC_URL_SERVER_MORALIS;
 
-  if (!registryAddress || !rpcUrl) {
+  if (!registryAddress) {
     console.warn("[collectionsData] Variables d'env manquantes");
     return [];
   }
 
   const provider = getReadProvider(rpcUrl);
-  const registry = new ethers.Contract(registryAddress, ABIRESCOLLECTION, provider);
+  const registry = new ethers.Contract(registryAddress, isSeason() ? registryReads : ABIRESCOLLECTION, provider);
 
-  // 2 appels Moralis : total + liste complète
+  // Deux appels au registre via RPC
   const total = Number(await registry.getTotalCollectionsMinted());
   if (!total) return [];
 
-  const paginated: unknown[][] = await registry.getCollectionsPaginated(0, total);
+  const paginated: unknown[][] = (await registry.getCollectionsPaginated(0, total)).map((row: unknown[]) => collectionRow(row, isSeason()));
 
   const results = await Promise.allSettled(
     paginated.map(async (tuple): Promise<GalerieCollection | null> => {
       try {
+        if (isSeason() && !tuple[5]) return null;
         const id = String(tuple[0] ?? "");
         const name = String(tuple[1] ?? "");
         const collectionType = String(tuple[2] ?? "");
@@ -104,9 +106,9 @@ export async function fetchGalerieCollections(): Promise<GalerieCollection[]> {
         );
         const isFeatured = Boolean(tuple[6]);
 
-        // 1 appel Moralis pour l'URI + 1 fetch IPFS
-        const uri: string = await registry.getCollectionURI(tuple[0]);
-        const imageUrl = await resolveCollectionImage(uri);
+        // Les couvertures de saison se lisent directement sur chaîne.
+        const uri: string = isSeason() ? "" : await registry.getCollectionURI(tuple[0]).catch(() => "");
+        const imageUrl = isSeason() ? await registry.getCollectionImage(id).catch(() => "") : await resolveCollectionImage(uri);
 
         return { id, name, collectionType, creator, imageUrl, mintContractAddress, isFeatured };
       } catch {

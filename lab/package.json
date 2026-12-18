@@ -1,0 +1,16 @@
+{
+  "name": "rescoe-lab",
+  "private": true,
+  "scripts": {
+    "test": "node --experimental-strip-types --test chain.test.cjs indexer.test.cjs",
+    "test:season": "node --experimental-strip-types --test season.test.cjs",
+    "test:season:browser": "node --experimental-strip-types browser-season.cjs"
+  },
+  "dependencies": {
+    "@openzeppelin/contracts": "4.9.6",
+    "ethers": "6.15.0",
+    "ganache": "7.9.2",
+    "playwright-core": "1.56.1",
+    "solc": "0.8.30"
+  }
+}

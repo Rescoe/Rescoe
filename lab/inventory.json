@@ -1,0 +1,138 @@
+{
+  "blockTag": 71132761,
+  "compilers": [
+    [
+      "0.8.27+commit.40a35a09",
+      {
+        "enabled": true,
+        "runs": 1
+      },
+      true,
+      "paris"
+    ]
+  ],
+  "contracts": [
+    {
+      "name": "ResCoellectionManager",
+      "address": "0x410b828843F08Ba5fADd52139400fc521554Cd5F",
+      "hash": "0x344ea2458d99a81c3642aac4b116fcc9ac36a35e7629cdcc51bfcc758eec6cca",
+      "bytes": 13238,
+      "exact": false,
+      "absentSelectors": [
+        "adhesionContract()",
+        "adhesionContractCount()",
+        "approve(address,uint256)",
+        "balanceOf(address)",
+        "getApproved(uint256)",
+        "isApprovedForAll(address,address)",
+        "name()",
+        "ownerOf(uint256)",
+        "safeTransferFrom(address,address,uint256,bytes)",
+        "safeTransferFrom(address,address,uint256)",
+        "setApprovalForAll(address,bool)",
+        "supportsInterface(bytes4)",
+        "symbol()",
+        "tokenURI(uint256)",
+        "transferFrom(address,address,uint256)"
+      ],
+      "owner": "0xFa6d6E36Da4acA3e6aa3bf2b4939165C39d83879",
+      "admin": "0xFa6d6E36Da4acA3e6aa3bf2b4939165C39d83879",
+      "rewardRelayer": "0x7711A95ba42b1B7e32A644c9be8fc70AD510C107",
+      "getTotalCollectionsMinted": "0",
+      "adhesionContractCount": null
+    },
+    {
+      "name": "ArtFactory",
+      "address": "0x14193135cF5165fB7fCAABE50a7C7a85996183D0",
+      "hash": "0x66cecb7ba912b2166f58a42af33aaa59e3aa7f19673624a535dd071c7908b368",
+      "bytes": 21093,
+      "exact": false
+    },
+    {
+      "name": "PoetryFactory",
+      "address": "0x14875364e859a7E967d71475E6334Be4fdc5e3f1",
+      "hash": "0xc8cef27e88ef50a38ff57e37b841a47fe79ab6cb07bfcccebefcafe74f6608da",
+      "bytes": 23487,
+      "exact": false
+    },
+    {
+      "name": "MessageFactory",
+      "address": "0xDdb841f13D04F3eA5caE676b32526440aCCaa5b4",
+      "hash": "0xc1237ce84eff9d1f24c2c4967472930421583331e858c37d20c3ee599babb83d",
+      "bytes": 23270,
+      "exact": false
+    },
+    {
+      "name": "MasterFactory",
+      "address": "0x81947c77247AAe513b910cB6346F24b17129C900",
+      "hash": "0x4e403cdfd0fb313565b52a52413868e60b48730631a8dec2aa497d18893713b0",
+      "bytes": 1799,
+      "exact": false
+    },
+    {
+      "name": "TokenManagement",
+      "address": "0x0c7860EF502F3Fa538d73d3014cf82846D9dd174",
+      "hash": "0xb467358ff17b8098632abffd1862791985c724ff1f89bf4354535cd3969252ca",
+      "bytes": 2956,
+      "exact": false
+    },
+    {
+      "name": "AdhesionRescoe",
+      "address": "0x8A6E31597bf735E68268e4893dc1786958b58399",
+      "hash": "0x875de2bce834e9887bb4fcc80f7b9594f1bd385f5aa4d25ef59d87c0c79b837e",
+      "bytes": 24433,
+      "exact": false,
+      "absentSelectors": [],
+      "owner": "0xFa6d6E36Da4acA3e6aa3bf2b4939165C39d83879",
+      "mintPrice": "5000000000000000",
+      "annualDuration": "31536000",
+      "maxMintsPerYear": "2"
+    },
+    {
+      "name": "InsectImageStorageV2",
+      "address": "0x2b0116954e5068E69FC6e451921d30201B3d90FE",
+      "hash": "0x14aeefbaf1d088909fc026bdd7f60186e2a18a44ac4bbee851b36a2b508a47d8",
+      "bytes": 10597,
+      "exact": true
+    },
+    {
+      "name": "InsectImageStorageV3",
+      "address": "0x1382FFe6edE7EF2C4755b6973441291149Cef452",
+      "hash": "0x82d59b8c402a017fa2c24560dba8d52a23998a9bd1c8d3aecd01741391066385",
+      "bytes": 8344,
+      "exact": false
+    },
+    {
+      "name": "AdhesionRescoe",
+      "address": "0x2E5F3a199678758a362a08BA4BcED4eAC0dcBAf5",
+      "hash": "0x875de2bce834e9887bb4fcc80f7b9594f1bd385f5aa4d25ef59d87c0c79b837e",
+      "bytes": 24433,
+      "exact": false,
+      "absentSelectors": [],
+      "owner": "0xFa6d6E36Da4acA3e6aa3bf2b4939165C39d83879",
+      "mintPrice": "5000000000000000",
+      "annualDuration": "31536000",
+      "maxMintsPerYear": "2"
+    },
+    {
+      "name": "InsectImageStorageV3",
+      "address": "0x13f30D2882019f8FeB0CB364DAdF6930D3331cC4",
+      "hash": "0x57d5412c29de87547dea86297bdd2d1e827ba81e5d25c2262c10e2cb4e019261",
+      "bytes": 8239,
+      "exact": false
+    },
+    {
+      "name": "AdhesionRescoe",
+      "address": "0x258E209DFF49ec27e2d974d50873d2baf361b9B9",
+      "hash": "0x875de2bce834e9887bb4fcc80f7b9594f1bd385f5aa4d25ef59d87c0c79b837e",
+      "bytes": 24433,
+      "exact": false,
+      "absentSelectors": [],
+      "owner": "0xFa6d6E36Da4acA3e6aa3bf2b4939165C39d83879",
+      "mintPrice": "5000000000000000",
+      "annualDuration": "31536000",
+      "maxMintsPerYear": "2"
+    }
+  ],
+  "collections": []
+}

@@ -334,11 +334,7 @@ const CollectionsByType: React.FC<{ creator: string }> = ({ creator }) => {
 
 
   const provider = getReadProvider(process.env.NEXT_PUBLIC_URL_SERVER_MORALIS!);
-  const contract = new Contract(
-    process.env.NEXT_PUBLIC_RESCOLLECTIONS_CONTRACT!,
-    ABIRESCOLLECTION,
-    provider
-  );
+  const registry = process.env.NEXT_PUBLIC_RESCOLLECTIONS_CONTRACT;
 
   const fetchCollections = async (type?: string, isInitialLoad = false) => {
     if (isInitialLoad) {
@@ -350,6 +346,8 @@ const CollectionsByType: React.FC<{ creator: string }> = ({ creator }) => {
     setError(null);
 
     try {
+      if (!registry) return;
+      const contract=new Contract(registry,ABIRESCOLLECTION,provider);
       const allCollections: CollectionOnChain[] = await contract.getCollectionsByUser(creator);
       const sortedCollections = [...allCollections].reverse();
 

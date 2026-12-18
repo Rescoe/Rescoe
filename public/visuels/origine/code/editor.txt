@@ -1,0 +1,484 @@
+"use strict";
+(() => {
+  // ../Neo-Rescoe/sandbox-site/public/host-message.js
+  var PROTOCOL = "rescoe-atelier";
+  var PROTOCOL_VERSION = 2;
+  var MAX_CODE_LENGTH = 2e5;
+  var MAX_LIBRARY_LENGTH = 2e6;
+  var MAX_DATA_LENGTH = 1e6;
+  var MAX_FILES = 60;
+  var MAX_TOTAL_LENGTH = 6e6;
+  var FILE_KINDS = ["code", "library", "data"];
+  function isSafePath(path) {
+    if (typeof path !== "string" || path.length < 1 || path.length > 200) return false;
+    if (/[\\\u0000-\u001f:*?"<>|]/.test(path) || path.startsWith("/") || path.endsWith("/")) return false;
+    return path.split("/").every((part) => part !== "" && part !== "." && part !== "..");
+  }
+  var SEED_PATTERN = /^[A-Za-z0-9][A-Za-z0-9 _-]{0,63}$/;
+  var MAX_PARAMS_LENGTH = 2048;
+  function findForbiddenImport(code) {
+    const lines = code.split("\n");
+    for (let index = 0; index < lines.length; index++) {
+      const line = lines[index] ?? "";
+      if (/^\s*import\s*(?:[\w*{}\s,]+\s+from\s+)?["'`]/.test(line) || /\bimport\s*\(/.test(line) || /\bimportScripts\s*\(/.test(line) || /<\s*script\b/i.test(line)) {
+        return { line: index + 1, text: line.trim().slice(0, 120) };
+      }
+    }
+    return null;
+  }
+  function parseHostMessage(data, context) {
+    if (!context.fromParent || !context.allowedOrigins.includes(context.origin)) return null;
+    if (typeof data !== "object" || data === null || Array.isArray(data)) return null;
+    const message = (
+      /** @type {Record<string, unknown>} */
+      data
+    );
+    const keys = Object.keys(message).sort().join(",");
+    if (keys === "protocol,runId,type,version") {
+      if (message.protocol !== PROTOCOL || message.version !== PROTOCOL_VERSION) return null;
+      if (typeof message.runId !== "string" || message.runId !== context.runId || context.runId === "") return null;
+      return message.type === "snapshot" ? { type: "snapshot" } : null;
+    }
+    if (keys !== "files,params,protocol,runId,seed,type,version") return null;
+    if (message.protocol !== PROTOCOL || message.version !== PROTOCOL_VERSION) return null;
+    if (typeof message.runId !== "string" || message.runId !== context.runId || context.runId === "") return null;
+    if (message.type !== "run") return null;
+    const files = parseFiles(message.files);
+    if (!files) return null;
+    if (typeof message.seed !== "string" || !SEED_PATTERN.test(message.seed)) return null;
+    if (typeof message.params !== "string" || message.params.length > MAX_PARAMS_LENGTH) return null;
+    try {
+      const params = JSON.parse(message.params);
+      if (typeof params !== "object" || params === null || Array.isArray(params)) return null;
+    } catch {
+      return null;
+    }
+    return { type: "run", files, seed: message.seed, params: message.params };
+  }
+  function parseFiles(value) {
+    if (!Array.isArray(value) || value.length < 1 || value.length > MAX_FILES) return null;
+    const seen = /* @__PURE__ */ new Set();
+    let total = 0;
+    const files = [];
+    for (const entry of value) {
+      if (typeof entry !== "object" || entry === null || Array.isArray(entry)) return null;
+      if (Object.keys(entry).sort().join(",") !== "code,kind,path") return null;
+      const { path, kind, code } = (
+        /** @type {Record<string, unknown>} */
+        entry
+      );
+      if (!isSafePath(path) || seen.has(path) || !FILE_KINDS.includes(
+        /** @type {string} */
+        kind
+      ) || typeof code !== "string") return null;
+      const max = kind === "code" ? MAX_CODE_LENGTH : kind === "library" ? MAX_LIBRARY_LENGTH : MAX_DATA_LENGTH;
+      if (code.length > max) return null;
+      total += code.length;
+      if (total > MAX_TOTAL_LENGTH) return null;
+      seen.add(path);
+      files.push({ path: (
+        /** @type {string} */
+        path
+      ), kind: (
+        /** @type {"code" | "library" | "data"} */
+        kind
+      ), code });
+    }
+    return files.some((file) => file.kind === "code") ? files : null;
+  }
+  var FOREIGN_SOURCE = /\b(?:chrome|moz|safari-web|ms-browser)-extension:\/\/|webkit-masked-url:/;
+  function isForeign(...sources) {
+    return sources.some((source) => FOREIGN_SOURCE.test(String(source ?? "")));
+  }
+  var SKETCH_SOURCE = "rescoe-croquis.js";
+  function isSketchStack(...sources) {
+    return sources.some((source) => typeof source === "string" && source.includes(SKETCH_SOURCE));
+  }
+
+  // ../Neo-Rescoe/sandbox-site/public/loop-guard.js
+  var GUARD_NAME = "__rescoeBoucle";
+  var REGEX_PREFIX = /* @__PURE__ */ new Set(["(", ",", "=", ":", "[", "!", "&", "|", "?", "{", "}", ";", "+", "-", "*", "%", "<", ">", "~", "^", ""]);
+  function scan(code) {
+    const parts = [];
+    let index = 0;
+    let start = 0;
+    let previous = "";
+    const pushCode = (end) => {
+      if (end > start) parts.push({ kind: "code", text: code.slice(start, end) });
+    };
+    while (index < code.length) {
+      const char = code[index];
+      const next = code[index + 1];
+      let end = -1;
+      if (char === "/" && next === "/") {
+        end = code.indexOf("\n", index);
+        if (end === -1) end = code.length;
+      } else if (char === "/" && next === "*") {
+        end = code.indexOf("*/", index + 2);
+        end = end === -1 ? code.length : end + 2;
+      } else if (char === '"' || char === "'" || char === "`") {
+        end = index + 1;
+        let depth = 0;
+        while (end < code.length) {
+          const current = code[end];
+          if (current === "\\") end += 2;
+          else if (char === "`" && current === "$" && code[end + 1] === "{") {
+            depth++;
+            end += 2;
+          } else if (char === "`" && depth > 0 && current === "}") {
+            depth--;
+            end++;
+          } else if (current === char && depth === 0) {
+            end++;
+            break;
+          } else if (current === "\n" && char !== "`") break;
+          else end++;
+        }
+      } else if (char === "/" && REGEX_PREFIX.has(previous)) {
+        end = index + 1;
+        let inClass = false;
+        while (end < code.length && code[end] !== "\n") {
+          const current = code[end];
+          if (current === "\\") end += 2;
+          else {
+            if (current === "[") inClass = true;
+            else if (current === "]") inClass = false;
+            else if (current === "/" && !inClass) {
+              end++;
+              while (/[a-z]/i.test(code[end] ?? "")) end++;
+              break;
+            }
+            end++;
+          }
+        }
+      }
+      if (end !== -1) {
+        pushCode(index);
+        parts.push({ kind: "literal", text: code.slice(index, end) });
+        index = end;
+        start = end;
+        previous = "x";
+        continue;
+      }
+      if (!/\s/.test(char)) previous = /[\w$)\]]/.test(char) ? "x" : char;
+      index++;
+    }
+    pushCode(code.length);
+    return parts;
+  }
+  function guardLoops(code) {
+    const parts = scan(code);
+    const masked = parts.map((part) => part.kind === "code" ? part.text : part.text.replace(/[^\n]/g, " ")).join("");
+    const insertions = [];
+    const keyword = /\b(while|for)\s*\(/g;
+    let match;
+    while (match = keyword.exec(masked)) {
+      const before = masked[match.index - 1];
+      if (before === "." || before === "$") continue;
+      const open = masked.indexOf("(", match.index);
+      let depth = 0;
+      let close = -1;
+      const semicolons = [];
+      for (let index = open; index < masked.length; index++) {
+        const char = masked[index];
+        if (char === "(" || char === "[" || char === "{") depth++;
+        else if (char === ")" || char === "]" || char === "}") {
+          depth--;
+          if (depth === 0) {
+            close = index;
+            break;
+          }
+        } else if (char === ";" && depth === 1) semicolons.push(index);
+      }
+      if (close === -1) continue;
+      if (match[1] === "while") {
+        insertions.push({ at: open + 1, text: `${GUARD_NAME}() && (` }, { at: close, text: ")" });
+      } else if (semicolons.length === 2) {
+        const [first, second] = semicolons;
+        const condition = masked.slice(first + 1, second);
+        if (condition.trim() === "") insertions.push({ at: first + 1, text: ` ${GUARD_NAME}()` });
+        else insertions.push({ at: first + 1, text: ` ${GUARD_NAME}() && (` }, { at: second, text: ")" });
+      }
+    }
+    if (insertions.length === 0) return code;
+    insertions.sort((a, b) => a.at - b.at);
+    let output = "";
+    let cursor = 0;
+    for (const insertion of insertions) {
+      output += code.slice(cursor, insertion.at) + insertion.text;
+      cursor = insertion.at;
+    }
+    return output + code.slice(cursor);
+  }
+
+  // ../Neo-Rescoe/sandbox-site/public/runtime.js
+  var parents = JSON.parse(document.querySelector('meta[name="rescoe-parents"]')?.getAttribute("content") ?? "[]");
+  var runId = document.querySelector('meta[name="run"]').content ?? "";
+  var ancestor = location.ancestorOrigins?.[0];
+  var target = ancestor && parents.includes(ancestor) ? ancestor : "*";
+  var MAX_MESSAGES = 300;
+  var MAX_TEXT = 500;
+  var sent = 0;
+  var started = false;
+  var failed = false;
+  var running = false;
+  function send(type, payload = {}) {
+    if (type !== "heartbeat") {
+      if (sent >= MAX_MESSAGES) return;
+      sent++;
+    }
+    window.parent.postMessage({ protocol: PROTOCOL, version: PROTOCOL_VERSION, runId, type, ...payload }, target);
+  }
+  function format(value) {
+    if (typeof value === "string") return value;
+    if (value instanceof Error) return `${value.name}: ${value.message}`;
+    try {
+      if (typeof value === "object" && value !== null) return JSON.stringify(value);
+    } catch {
+    }
+    return String(value);
+  }
+  var LINE_OFFSET = (() => {
+    try {
+      new Function("console", "print", `throw new Error('rep\xE8re')
+//# sourceURL=${SKETCH_SOURCE}`)();
+    } catch (error) {
+      const found = locate(error, 0);
+      if (found) return found.line - 1;
+    }
+    return 2;
+  })();
+  function locate(error, offset = LINE_OFFSET) {
+    const stack = String(error?.stack ?? "");
+    const match = stack.match(/rescoe-croquis\.js:(\d+):(\d+)/) ?? stack.match(/<anonymous>:(\d+):(\d+)/) ?? stack.match(/> Function:(\d+):(\d+)/);
+    if (!match) return null;
+    const line = Number(match[1]) - offset;
+    return line >= 1 ? { line, column: Number(match[2]) } : null;
+  }
+  var LOOP_BUDGET_MS = 2e3;
+  var deadline = Infinity;
+  var iterations = 0;
+  var LoopTimeout = class extends Error {
+    constructor() {
+      super("Boucle trop longue");
+      this.name = "BoucleBloquee";
+    }
+  };
+  window[GUARD_NAME] = () => {
+    if ((++iterations & 1023) === 0 && performance.now() > deadline) throw new LoopTimeout();
+    return true;
+  };
+  var segments = [];
+  function place(line) {
+    if (line === null || line === void 0) return { file: null, line: null };
+    let found = segments[0];
+    for (const segment of segments) if (segment.start <= line) found = segment;
+    return found ? { file: found.path, line: line - found.start + 1 } : { file: null, line };
+  }
+  function libraryOf(error) {
+    const match = String(error?.stack ?? "").match(/rescoe-bibliotheque\/([^\s:)]+)/);
+    return match ? decodeURIComponent(match[1]) : null;
+  }
+  function report(error, phase, fileOverride = null) {
+    if (failed) return;
+    failed = true;
+    if (error instanceof LoopTimeout) phase = "timeout";
+    const where = locate(error);
+    const placed = place(where?.line ?? null);
+    const library = fileOverride ?? (isSketchStack(String(error?.stack ?? "")) ? null : libraryOf(error));
+    send("error", {
+      phase: library && phase !== "timeout" ? "library" : phase,
+      name: String(error?.name ?? "Error").slice(0, 60),
+      message: format(error?.message ?? error).slice(0, MAX_TEXT),
+      file: library ?? placed.file,
+      line: library ? null : placed.line,
+      column: library ? null : where?.column ?? null
+    });
+    try {
+      window.noLoop?.();
+    } catch {
+    }
+  }
+  var RELAYED = { log: "log", info: "info", warn: "warn", error: "error", debug: "log" };
+  var sketchConsole = new Proxy(console, {
+    get(target2, property) {
+      const level = typeof property === "string" ? RELAYED[property] : void 0;
+      if (level) {
+        return (...args) => {
+          target2[property](...args);
+          send("log", { level, text: args.map(format).join(" ").slice(0, MAX_TEXT) });
+        };
+      }
+      const value = Reflect.get(target2, property);
+      return typeof value === "function" ? value.bind(target2) : value;
+    }
+  });
+  var sketchPrint = (...args) => sketchConsole.log(...args);
+  window.addEventListener("error", (event) => {
+    if (!running || !isSketchStack(event.error?.stack, event.filename)) return;
+    report(event.error ?? new Error(event.message), started ? "draw" : "setup");
+  });
+  window.addEventListener("unhandledrejection", (event) => {
+    if (!running || !isSketchStack(event.reason?.stack)) return;
+    report(event.reason, "async");
+  });
+  document.addEventListener("securitypolicyviolation", (event) => {
+    if (!running || isForeign(event.sourceFile)) return;
+    send("blocked", { directive: String(event.effectiveDirective).slice(0, 40), resource: String(event.blockedURI).slice(0, 200) });
+  });
+  var HOOKS = [
+    "preload",
+    "setup",
+    "draw",
+    "mousePressed",
+    "mouseReleased",
+    "mouseClicked",
+    "mouseMoved",
+    "mouseDragged",
+    "doubleClicked",
+    "mouseWheel",
+    "keyPressed",
+    "keyReleased",
+    "keyTyped",
+    "touchStarted",
+    "touchMoved",
+    "touchEnded",
+    "windowResized"
+  ];
+  function guard(name, fn) {
+    return function guarded(...args) {
+      if (failed) return void 0;
+      deadline = performance.now() + LOOP_BUDGET_MS;
+      try {
+        return fn.apply(this, args);
+      } catch (error) {
+        report(error, name);
+        return void 0;
+      }
+    };
+  }
+  function fingerprint(text) {
+    let h = 2166136261;
+    for (let i = 0; i < text.length; i++) {
+      h ^= text.charCodeAt(i);
+      h = Math.imul(h, 16777619) >>> 0;
+    }
+    return h.toString(16).padStart(8, "0");
+  }
+  var captured = false;
+  function capture() {
+    if (captured || failed) return;
+    const canvas = document.querySelector("canvas");
+    if (!canvas) return;
+    captured = true;
+    try {
+      const full = canvas.toDataURL("image/png");
+      const scale = Math.min(1, 240 / Math.max(canvas.width, canvas.height));
+      const small = document.createElement("canvas");
+      small.width = Math.max(1, Math.round(canvas.width * scale));
+      small.height = Math.max(1, Math.round(canvas.height * scale));
+      small.getContext("2d")?.drawImage(canvas, 0, 0, small.width, small.height);
+      send("capture", { hash: fingerprint(full), image: small.toDataURL("image/png") });
+    } catch {
+    }
+  }
+  function run(files, seed, params) {
+    running = true;
+    const sources = files.filter((file) => file.kind === "code");
+    for (const file of sources) {
+      const forbidden = findForbiddenImport(file.code);
+      if (forbidden) {
+        send("error", { phase: "import", name: "ImportRefus\xE9", message: forbidden.text, file: file.path, line: forbidden.line, column: null });
+        return;
+      }
+    }
+    const data = {};
+    for (const file of files) if (file.kind === "data") data[file.path] = file.code;
+    window.PROJECT_FILES = Object.freeze(data);
+    for (const library of files.filter((file) => file.kind === "library")) {
+      try {
+        (0, eval)(`${library.code}
+//# sourceURL=rescoe-bibliotheque/${encodeURIComponent(library.path)}`);
+      } catch (error) {
+        report(error, "library", library.path);
+        return;
+      }
+    }
+    segments = [];
+    let line = 1;
+    const guarded = sources.map((file) => {
+      segments.push({ path: file.path, start: line });
+      line += file.code.split("\n").length;
+      return guardLoops(file.code);
+    });
+    for (const [index, file] of sources.entries()) {
+      try {
+        new Function(guarded[index]);
+      } catch (error) {
+        if (!(error instanceof SyntaxError)) continue;
+        failed = true;
+        send("error", { phase: "syntax", name: "SyntaxError", message: format(error.message).slice(0, MAX_TEXT), file: file.path, line: null, column: null });
+        return;
+      }
+    }
+    let hooks;
+    deadline = performance.now() + LOOP_BUDGET_MS;
+    try {
+      const exportList = HOOKS.map((hook) => `${hook}: typeof ${hook} === "function" ? ${hook} : undefined`).join(", ");
+      hooks = new Function("console", "print", `${guarded.join("\n")}
+;return { ${exportList} };
+//# sourceURL=${SKETCH_SOURCE}`)(sketchConsole, sketchPrint);
+    } catch (error) {
+      report(error, error instanceof SyntaxError ? "syntax" : "top-level");
+      return;
+    }
+    if (!hooks.setup && !hooks.draw) {
+      send("error", { phase: "structure", name: "SansCroquis", message: "Ni setup() ni draw()", file: null, line: null, column: null });
+      return;
+    }
+    const p5Seed = window.RescoeRender.prepare(seed, JSON.parse(params));
+    hooks.setup = window.RescoeRender.wrapSetup(hooks.setup, p5Seed);
+    for (const hook of HOOKS) if (hooks[hook]) window[hook] = guard(hook, hooks[hook]);
+    const draw = window.draw;
+    if (draw) {
+      window.draw = function drawThenCapture(...args) {
+        const result = draw.apply(this, args);
+        if (window.frameCount === 1) capture();
+        return result;
+      };
+    }
+    started = true;
+    new window.p5();
+    if (!failed) send("started");
+    if (!draw) setTimeout(capture, 0);
+  }
+  var consumed = false;
+  window.addEventListener("message", (event) => {
+    const command = parseHostMessage(event.data, { origin: event.origin, fromParent: event.source === window.parent, allowedOrigins: parents, runId });
+    if (!command) return;
+    if (command.type === "snapshot") {
+      const canvas = document.querySelector("canvas");
+      if (!consumed || !canvas) return;
+      try {
+        send("image", { image: canvas.toDataURL("image/png") });
+      } catch {
+      }
+      return;
+    }
+    if (consumed) return;
+    consumed = true;
+    run(command.files, command.seed, command.params);
+  });
+  function fit() {
+    const canvas = document.querySelector("canvas");
+    if (!canvas || !canvas.width || !canvas.height) return;
+    const ratio = canvas.width / canvas.height;
+    const width = Math.max(1, Math.min(window.innerWidth, window.innerHeight * ratio));
+    canvas.style.setProperty("width", `${width}px`, "important");
+    canvas.style.setProperty("height", `${width / ratio}px`, "important");
+  }
+  setInterval(fit, 200);
+  window.addEventListener("resize", fit);
+  setInterval(() => send("heartbeat"), 500);
+  send("ready", { engine: "p5.js", engineVersion: String(window.p5?.prototype?.VERSION ?? "") });
+})();

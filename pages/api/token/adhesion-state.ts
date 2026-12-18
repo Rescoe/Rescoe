@@ -57,8 +57,7 @@ export default async function handler(
   }
 
   const contractAddress = process.env.NEXT_PUBLIC_RESCOE_ADHERENTS!;
-  const rpcUrl = process.env.NEXT_PUBLIC_URL_SERVER_MORALIS!;
-  if (!contractAddress || !rpcUrl) {
+  if (!contractAddress) {
     return res.status(500).json({ error: "Missing env vars" });
   }
 
@@ -112,7 +111,7 @@ export default async function handler(
       name: String(realName?.length > 0 ? realName : nameOnChain),
       bio: String(realBio?.length > 0 ? realBio : bioOnChain),
       remainingTime: formatSeconds(remainingSec),
-      fin: formatDate(mintTs + remainingSec),
+      fin: formatDate(membershipInfo.expirationTimestamp),
       forSale: Boolean(forSale),
       membership: String(membership),
       membershipInfo,

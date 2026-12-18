@@ -1,12 +1,13 @@
 import React, { useState, useEffect, ChangeEvent } from "react";
 import { Box, Button, Input, Text, VStack, Select, Image } from "@chakra-ui/react";
-import axios from "axios";
-import JSZip from "jszip";
+import { useWalletFetch } from "@/hooks/useWalletFetch";
+import { pinFileToIpfs } from "@/utils/pinata";
+import { readProject, previewDocument } from "@/lib/legacyZip";
 import detectEthereumProvider from "@metamask/detect-provider";
 import contractABI from '../../../ABI/ABI_GENERATIVE_ART.json';
 import Web3 from "web3";
 import ABIRESCOLLECTION from '../../../ABI/ABI_Collections.json';
-import html2canvas from 'html2canvas';
+
 
 // Constantes de l'API Pinata
 const PINATA_GATEWAY = "https://harlequin-key-marmot-538.mypinata.cloud/ipfs/";
@@ -44,10 +45,10 @@ interface CollectionDetails {
 }
 
 const GenerativeArtUploader: React.FC = () => {
+  const walletFetch = useWalletFetch();
   const contractRESCOLLECTION = process.env.NEXT_PUBLIC_RESCOLLECTIONS_CONTRACT as string;
 
   const [canvasName, setCanvasName] = useState<string>('');
-  const [zipFiles, setZipFiles] = useState<Record<string, JSZip.JSZipObject> | null>(null);
   const [file, setFile] = useState<File | null>(null);
   const [animationUrl, setAnimationUrl] = useState<string>("");
 
@@ -74,7 +75,7 @@ const GenerativeArtUploader: React.FC = () => {
         setProvider(detectedProvider);
         const web3Instance = new Web3(detectedProvider);
         setWeb3(web3Instance);
-        const userAccounts: string[] = await detectedProvider.request({ method: "eth_requestAccounts" });
+        const userAccounts: string[] = await detectedProvider.request({ method: "eth_accounts" });
         setAccounts(userAccounts);
       } else {
         console.error("MetaMask not detected");
@@ -83,18 +84,26 @@ const GenerativeArtUploader: React.FC = () => {
     setupWeb3();
   }, []);
 
+  const [reading,setReading]=useState(false);
+  const [captureUrl,setCaptureUrl]=useState("");
+  useEffect(()=>{
+    if(!imageBlob)return;
+    const url=URL.createObjectURL(imageBlob);
+    setCaptureUrl(url);
+    return ()=>URL.revokeObjectURL(url);
+  },[imageBlob]);
   const handleFileChange = async (event: ChangeEvent<HTMLInputElement>) => {
-    const selectedFile = event.target.files?.[0];
-    if (!selectedFile) return;
-
-    setFile(selectedFile);
-    const zip = await JSZip.loadAsync(selectedFile);
-    const files: Record<string, JSZip.JSZipObject> = {};
-    zip.forEach((relativePath, file) => {
-      files[relativePath] = file;
-    });
-    setZipFiles(files);
-    //console.log("Contenu du ZIP :", Object.keys(files));
+    const input=event.target.files?.[0];
+    if(!input || reading)return;
+    setReading(true);setPreviewUrl(null);setIpfsHash(null);setFile(null);setImageBlob(null);setCaptureUrl("");
+    try {
+      if(input.size>8388608)throw Error();
+      const project=await readProject(new Uint8Array(await input.arrayBuffer()));
+      setPreviewUrl(previewDocument(project));
+      setFile(input);
+      setUploadMessage("Aperçu isolé. Les ressources réseau sont désactivées.");
+    } catch {setUploadMessage("ZIP refusé. Un index.html, 100 fichiers et 8 Mio décompressés maximum, sans chemin relatif parent.");}
+    finally{setReading(false)}
   };
 
   const fetchCollections = async () => {
@@ -128,119 +137,29 @@ const GenerativeArtUploader: React.FC = () => {
     if (accounts.length > 0) fetchCollections();
   }, [accounts]);
 
-  const findIndexHtml = async (): Promise<string | null> => {
-    if (!zipFiles) return null;
-
-    let basePath = "";
-    let fixedHtml = "";
-
-    for (const path in zipFiles) {
-      if (path.endsWith("index.html")) {
-        const indexFile = zipFiles[path];
-        const htmlContent = await indexFile.async("text");
-
-        basePath = path.substring(0, path.lastIndexOf("/") + 1);
-        fixedHtml = htmlContent.replace(
-          /(src|href)=["'](?!https?:\/\/)([^"']+)["']/g,
-          (match: string, attr: string, filePath: string) => {
-            const newPath = `${basePath}${filePath}`;
-            return `${attr}="${newPath}"`;
-          }
-        );
-
-        break;
-      }
-    }
-
-    if (!fixedHtml) {
-      //console.log("Aucun fichier index.html trouvé.");
-      return null;
-    }
-
-    const fileBlobs: Record<string, string> = {};
-    for (const path in zipFiles) {
-      const fileData = await zipFiles[path].async("blob");
-      fileBlobs[path] = URL.createObjectURL(fileData);
-    }
-
-    fixedHtml = fixedHtml.replace(/(src|href)=["']([^"']+)["']/g, (match, attr, filePath) => {
-      if (fileBlobs[filePath]) {
-        return `${attr}="${fileBlobs[filePath]}"`;
-      }
-      return match;
-    });
-
-    const htmlBlob = new Blob([fixedHtml], { type: "text/html" });
-    return URL.createObjectURL(htmlBlob);
-  };
-
-  useEffect(() => {
-    const fetchPreviewUrl = async () => {
-      const url = await findIndexHtml();
-      setPreviewUrl(url);
+  const frame=React.useRef<HTMLIFrameElement>(null);
+  const requested=React.useRef(0);
+  useEffect(()=>{
+    const receive=async (event:MessageEvent)=>{
+      if(!frame.current || event.source!==frame.current.contentWindow || event.origin!=="null" ||
+        Date.now()>=requested.current || event.data?.type!=="png")return;
+      requested.current=0;
+      const blob=event.data.blob;
+      if(!(blob instanceof Blob) || blob.type!=="image/png" || blob.size>3145728)return;
+      const bytes=new Uint8Array(await blob.slice(0,24).arrayBuffer());
+      if(bytes.length!==24 || bytes.slice(0,8).join()!=="137,80,78,71,13,10,26,10")return;
+      const view=new DataView(bytes.buffer);
+      if(view.getUint32(16)>4096||view.getUint32(20)>4096)return;
+      setImageBlob(blob);
+      setUploadMessage("Capture PNG disponible.");
     };
-
-    if (zipFiles) {
-      fetchPreviewUrl();
-    }
-  }, [zipFiles]);
-
-  const captureCanvas = () => {
-    return new Promise<Blob>((resolve, reject) => {
-      const iframe = document.getElementById("generativeArtIframe") as HTMLIFrameElement | null;
-      if (!iframe) {
-        reject(new Error("Iframe non trouvé"));
-        return;
-      }
-
-      const iframeDocument = iframe.contentDocument || iframe.contentWindow?.document;
-      if (!iframeDocument) {
-        reject(new Error("Impossible d'accéder au document de l'iframe"));
-        return;
-      }
-
-      const canvas = iframeDocument.getElementById(canvasName) as HTMLCanvasElement | null;
-      if (canvas) {
-        canvas.toBlob((blob) => {
-          if (blob) {
-            setImageBlob(blob);
-            resolve(blob);
-          } else {
-            reject(new Error("Échec de la capture du canvas"));
-          }
-        }, "image/png");
-      } else {
-        //console.log(`Canvas "${canvasName}" non trouvé, capture du preview`);
-        capturePreview().then(resolve).catch(reject);
-      }
-    });
-  };
-
-  const capturePreview = () => {
-    return new Promise<Blob>((resolve, reject) => {
-      const iframe = document.getElementById("generativeArtIframe") as HTMLIFrameElement | null;
-      if (!iframe) {
-        reject(new Error("Iframe non trouvé"));
-        return;
-      }
-
-      const iframeDocument = iframe.contentDocument || iframe.contentWindow?.document;
-      if (!iframeDocument) {
-        reject(new Error("Impossible d'accéder au document de l'iframe"));
-        return;
-      }
-
-      html2canvas(iframeDocument.body).then((canvas) => {
-        canvas.toBlob((blob) => {
-          if (blob) {
-            setImageBlob(blob);
-            resolve(blob);
-          } else {
-            reject(new Error("Échec de la capture du preview"));
-          }
-        }, "image/png");
-      }).catch(reject);
-    });
+    window.addEventListener("message",receive);
+    return ()=>window.removeEventListener("message",receive);
+  },[]);
+  const captureCanvas=()=>{
+    requested.current=Date.now()+5000;
+    setUploadMessage("Capture du canevas demandée. Sans canevas, choisissez un aperçu PNG.");
+    frame.current?.contentWindow?.postMessage({type:"capture",id:canvasName},"*");
   };
 
   const renderPreview = () => {
@@ -248,7 +167,10 @@ const GenerativeArtUploader: React.FC = () => {
       return (
         <iframe
           id="generativeArtIframe"
-          src={previewUrl}
+          ref={frame}
+          sandbox="allow-scripts"
+          referrerPolicy="no-referrer"
+          srcDoc={previewUrl}
           title="Aperçu Génératif"
           width="250px"
           height="250px"
@@ -266,35 +188,15 @@ const GenerativeArtUploader: React.FC = () => {
     }
 
     try {
-      const zip = await JSZip.loadAsync(file);
-      const files = Object.values(zip.files);
-      const cids: string[] = [];
-
-      for (const zipFile of files) {
-        if (!zipFile.dir) {
-          const fileData = await zipFile.async('blob');
-          const formData = new FormData();
-          formData.append('file', fileData, zipFile.name);
-
-          try {
-            const response = await axios.post<{ IpfsHash: string }>(
-              "https://api.pinata.cloud/pinning/pinFileToIPFS",
-              formData,
-              {
-                headers: {
-                  Authorization: `Bearer ${process.env.NEXT_PUBLIC_PINATA_JWT_OEUVRES}`,
-                  "Content-Type": "multipart/form-data",
-                },
-              }
-            );
-            cids.push(response.data.IpfsHash);
-          } catch (error) {
-            console.error('Error uploading file to IPFS:');
-          }
-        }
+      const {files,index}=await readProject(new Uint8Array(await file.arrayBuffer()));
+      // Individual CIDs cannot represent a directory. Keep the compatibility uploader
+      // disabled until the server supplies a verified root CID and a read-back check.
+      if(process.env.NEXT_PUBLIC_LEGACY_ZIP_UPLOAD!=="individual-files")return;
+      const cids:string[]=[];
+      for(const path of [index,...Array.from(files.keys()).filter(p=>p!==index)]){
+        cids.push(await pinFileToIpfs(walletFetch,new Blob([new Uint8Array(files.get(path)!)]),path));
       }
-
-      const CID = cids[0];
+      const CID=cids[0];
       const animationUrl = `https://ipfs.io/ipfs/${CID}/index.html`;
       const ipfsHash = cids.join(',');
       const artData = {
@@ -347,7 +249,7 @@ const GenerativeArtUploader: React.FC = () => {
       let collectionMintAddress: string | null = null;
 
       if (Array.isArray(collectionDetails)) {
-        collectionMintAddress = collectionDetails.find((item: any) => web3.utils.isAddress(item)) || null;
+        collectionMintAddress = collectionDetails[4] || null;
       } else {
         collectionMintAddress = collectionDetails.collectionAddress || null; // Assurez-vous que collectionDetails a le bon type
       }
@@ -389,7 +291,7 @@ const GenerativeArtUploader: React.FC = () => {
       let collectionMintAddress: string | null = null;
 
       if (Array.isArray(collectionDetails)) {
-        collectionMintAddress = collectionDetails.find((item: any) => web3.utils.isAddress(item)) || null;
+        collectionMintAddress = collectionDetails[4] || null;
       } else {
         collectionMintAddress = collectionDetails.collectionAddress || null;
       }
@@ -438,14 +340,17 @@ const GenerativeArtUploader: React.FC = () => {
       <Input
         type="file"
         accept=".zip"
+        isDisabled={reading}
         onChange={handleFileChange}
         mb={4}
       />
 
+      <Text role="status">{uploadMessage}</Text>
       {renderPreview()}
+      <label>Aperçu PNG (3 Mio maximum)<Input type="file" accept="image/png" onChange={e=>{const png=e.target.files?.[0];if(png?.type==="image/png" && png.size<=3145728)setImageBlob(png)}} /></label>
 
       <Image
-        src={imageBlob ? URL.createObjectURL(imageBlob) : ''}
+        src={captureUrl || undefined}
         alt="Captured Preview"
         mb={3}
         boxSize="200px"
@@ -471,7 +376,8 @@ const GenerativeArtUploader: React.FC = () => {
         Capture
       </Button>
 
-      <Button mt={4} colorScheme="teal" onClick={uploadToIPFS}>
+      <Text>Publication ZIP suspendue. La racine IPFS du dossier reste à vérifier. Conservez votre original ou utilisez le pont Playground pour un croquis p5 autonome.</Text>
+      <Button mt={4} isDisabled colorScheme="teal" onClick={uploadToIPFS}>
         Upload
       </Button>
 

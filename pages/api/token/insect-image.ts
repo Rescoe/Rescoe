@@ -31,8 +31,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   // Il est ignoré côté serveur — on lit toujours le tokenURI actuel depuis la chaîne.
 
   const contractAddress = process.env.NEXT_PUBLIC_RESCOE_ADHERENTS!;
-  const rpcUrl          = process.env.NEXT_PUBLIC_URL_SERVER_MORALIS!;
-  if (!contractAddress || !rpcUrl) return res.status(500).end();
+  if (!contractAddress) return res.status(500).end();
 
   try {
     const provider = getServerProvider();

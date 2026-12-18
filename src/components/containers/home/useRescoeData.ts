@@ -1,3 +1,4 @@
+import {isSeason} from "@/lib/season";
 /**
  * useRescoeData — Hook collections, œuvres, poèmes
  *
@@ -47,6 +48,7 @@ interface CollectionWithMedia extends Collection {
 
 interface UseRescoeDataReturn {
   isLoading: boolean;
+  failed: boolean;
   collections: Collection[];
   allNfts: Nft[];
   allHaikus: Haiku[];
@@ -58,9 +60,9 @@ interface UseRescoeDataReturn {
 
 // ─── Cache localStorage ───────────────────────────────────────────────────────
 
-const LS_KEY = "collections_api_v1";
+const LS_KEY = isSeason() ? "collections_api_2027_"+process.env.NEXT_PUBLIC_RESCOLLECTIONS_CONTRACT : "collections_api_v1";
 // 24h — aligné sur stale-while-revalidate CDN
-const CACHE_TTL = 24 * 60 * 60 * 1000;
+const CACHE_TTL = isSeason()?10000:24 * 60 * 60 * 1000;
 
 function loadCache(): CollectionWithMedia[] | null {
   try {
@@ -122,11 +124,13 @@ function mapApiCollection(raw: Record<string, unknown>): CollectionWithMedia {
 // ─── Hook ─────────────────────────────────────────────────────────────────────
 
 export const useRescoeData = (): UseRescoeDataReturn => {
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+  const [failed,setFailed] = useState(false);
   const [collectionsWithNfts, setCollectionsWithNfts] = useState<CollectionWithMedia[]>([]);
   const hasFetched = useRef(false);
 
   const fetchAll = useCallback(async (force = false) => {
+    setFailed(false);
     setIsLoading(true);
 
     // 1. Cache localStorage (24h) — aucun appel réseau si chaud
@@ -152,6 +156,7 @@ export const useRescoeData = (): UseRescoeDataReturn => {
       setCollectionsWithNfts(mapped);
       saveCache(mapped);
     } catch (e) {
+      setFailed(true);
       console.error("[useRescoeData] Erreur /api/data/collections :", e);
     } finally {
       setIsLoading(false);
@@ -202,7 +207,7 @@ export const useRescoeData = (): UseRescoeDataReturn => {
   }, [fetchAll]);
 
   return {
-    isLoading,
+    isLoading, failed,
     collections,
     allNfts,
     allHaikus,

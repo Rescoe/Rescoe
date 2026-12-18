@@ -1,3 +1,4 @@
+import { totals,activityCsv, dayUTC, movement, uniqueTransfers, type RawTx } from "@/lib/activity";
 import { getReadProvider } from "@/utils/baseProvider";
 import React, {
   useEffect,
@@ -68,7 +69,7 @@ import ABIRESCOLLECTION from "@/components/ABI/ABI_Collections.json";
 
 const TRANSACTIONS_ENDPOINT = (address: string) =>
   `https://deep-index.moralis.io/api/v2.2/${address}?chain=base&verbose=true&include=internal_transactions&limit=100`;
-const EUR_RATE = 0.92;
+
 
 const TX_FEED_TTL     = 10 * 60 * 1000; // 10 min — transactions
 const BALANCE_TTL     =  2 * 60 * 1000; //  2 min — solde on-chain
@@ -92,17 +93,8 @@ type Props = {
   walletAddress?: string;
 };
 
-type RawTx = {
-  hash: string;
-  value: string;
-  transaction_fee?: string;
-  block_timestamp: string;
-  from_address: string;
-  to_address?: string;
-  token_address?: string;
-};
-
 type TransactionCategory =
+  | "SELF" | "ROYALTY" | "PURCHASE" | "REFUND" | "COMMISSION" | "CONVERSION" | "PERSONAL" | "NETWORK_FEE"
   | "SALE_NFT"
   | "TRANSFER_IN"
   | "TRANSFER_OUT"
@@ -115,6 +107,7 @@ type TransactionCategory =
 type Direction = "Entrant" | "Sortant" | "Neutre";
 
 type LedgerEntry = {
+  raw: RawTx; amount:bigint; fee:bigint|null; rate?:number; source?:string;
   hash: string;
   timestamp: Date;
   displayDate: string;
@@ -140,7 +133,7 @@ type PriceHistory = Record<string, number>;
 
 const formatDateFR = (date: Date) =>
   new Intl.DateTimeFormat("fr-FR", {
-    day: "2-digit",
+    timeZone:"UTC", day: "2-digit",
     month: "2-digit",
     year: "numeric",
   }).format(date);
@@ -161,194 +154,29 @@ const fetchViaProxy = async (url: string) => {
   }
 };
 
-// Hook pour récupérer les prix historiques ETH/EUR
-// Hook pour récupérer les prix historiques ETH/EUR via BaseScan
 const useEthPriceHistory = (transactions: RawTx[]) => {
   const [priceHistory, setPriceHistory] = useState<PriceHistory>({});
-  const [loading, setLoading] = useState(false);
-
   useEffect(() => {
-    if (transactions.length === 0) return;
-
-    const fetchPrices = async () => {
-      setLoading(true);
-      const priceMap: PriceHistory = {};
-
-      // Récupérer les blocs uniques avec leurs timestamps
-      const blockTimestamps = new Map<number, string>();
-      transactions.forEach((tx) => {
-        const timestamp = tx.block_timestamp;
-        const dateKey = new Date(timestamp).toISOString().slice(0, 10);
-
-        // Récupérer le block number via BaseScan pour chaque transaction
-        if (!blockTimestamps.has(parseInt(dateKey))) {
-          blockTimestamps.set(parseInt(dateKey), dateKey);
-        }
-      });
-
-      // Utiliser CoinGecko pour obtenir les prix historiques par date
-      await Promise.allSettled(
-        Array.from(blockTimestamps.values()).map(async (dateKey) => {
-          try {
-            // Format: YYYY-MM-DD
-            const [year, month, day] = dateKey.split("-");
-            const response = await fetch(
-              `https://api.coingecko.com/api/v3/coins/ethereum/history?date=${day}-${month}-${year}&localization=false`
-            );
-
-            if (!response.ok) throw new Error("CoinGecko error");
-
-            const data = await response.json();
-            const eurPrice =
-              data.market_data?.current_price?.eur ||
-              data.market_data?.current_price?.usd * 0.92 ||
-              null;
-
-            if (eurPrice) {
-              priceMap[dateKey] = eurPrice;
-            }
-          } catch (error) {
-            console.warn(
-              `[useEthPriceHistory] Error for date ${dateKey}:`,
-              error
-            );
-            // Fallback: prix par défaut
-            priceMap[dateKey] = 2926.4;
-          }
-        })
-      );
-
-      setPriceHistory(priceMap);
-      setLoading(false);
-    };
-
-    const timer = setTimeout(fetchPrices, 500);
-    return () => clearTimeout(timer);
-  }, [transactions]);
-
-  return { priceHistory, loading };
+    const controller = new AbortController();
+    const days = [...new Set(transactions.map(tx => dayUTC(tx.block_timestamp)))];
+    async function load() {
+      for (const date of days.slice(0, 60)) {
+        if (controller.signal.aborted) return;
+        try {
+          const response = await fetch("https://api.coingecko.com/api/v3/coins/ethereum/history?date="+date.split("-").reverse().join("-")+"&localization=false", {signal:AbortSignal.any([controller.signal,AbortSignal.timeout(8000)])});
+          if (response.status === 429) return;
+          if (!response.ok) continue;
+          const price = (await response.json()).market_data?.current_price?.eur;
+          if (Number.isFinite(price) && price>0 && !controller.signal.aborted)
+            setPriceHistory(old=>({...old,[date]:price}));
+        } catch { /* Laisser inconnu en cas de panne. */ }
+      }
+    }
+    const timer=setTimeout(load,500);
+    return ()=>{clearTimeout(timer);controller.abort()};
+  },[transactions]);
+  return {priceHistory};
 };
-
-
-const classifyTransaction = (
-  tx: RawTx,
-  userLower: string,
-  rescoeContracts: Set<string>
-): {
-  type: TransactionCategory | "SALE_NFT_ETH" | "CONTRACT_OUT";  // Étendu
-  direction: Direction;
-  comment: string;
-  isRescoe: boolean;
-} => {
-  const amountEth = Number(tx.value ?? "0") / 1e18;
-  const tokenAddress = tx.token_address?.toLowerCase() ?? "";
-  const from = tx.from_address?.toLowerCase() || '';
-  const to = tx.to_address?.toLowerCase() || '';
-  const hasToken = Boolean(tx.token_address);
-  const isRescoe = rescoeContracts.has(tokenAddress);
-  const isIncoming = to === userLower;
-  const isOutgoing = from === userLower;
-
-  // DEBUG (retire après)
-  //console.log(`[classify] ${tx.hash.slice(0,10)}: from=${from.slice(0,8)}… to=${to.slice(0,8)}… amt=${amountEth.toFixed(6)} token=${hasToken?'YES':'NO'}`);
-
-  // ✅ PRIORITÉ 1: ETH internal > gas (ventes NFT du contrat)
-  if (tx.hash.includes('_internal_') && !hasToken && amountEth > 0.0001) {
-    return {
-      type: "SALE_NFT_ETH",
-      direction: "Entrant",
-      comment: `ETH vente NFT (internal ${amountEth.toFixed(4)}Ξ)`,
-      isRescoe: true
-    };
-  }
-
-  // ✅ PRIORITÉ 2: NFT entrant (token transfer)
-  if (amountEth === 0 && hasToken && isIncoming) {
-    return {
-      type: "SALE_NFT",
-      direction: "Entrant",
-      comment: "Vente NFT (internal tx)",
-      isRescoe
-    };
-  }
-
-  // ✅ PRIORITÉ 3: NFT sortant
-  if (amountEth === 0 && hasToken && isOutgoing) {
-    return {
-      type: "TRANSFER_OUT",
-      direction: "Sortant",
-      comment: "Transfert NFT",
-      isRescoe
-    };
-  }
-
-  // ✅ PRIORITÉ 4: Gas only
-  if (amountEth === 0) {
-    return {
-      type: "GAS_ONLY",
-      direction: isIncoming ? "Entrant" : "Sortant",
-      comment: "Frais réseau",
-      isRescoe: false
-    };
-  }
-
-  // ✅ PRIORITÉ 5: ETH normal + NFT (rare)
-  if (hasToken && amountEth > 0) {
-    if (isIncoming) {
-      return {
-        type: "SALE_NFT",
-        direction: "Entrant",
-        comment: "Vente NFT",
-        isRescoe
-      };
-    }
-    if (isOutgoing && isRescoe) {
-      return {
-        type: "MINT_COST",
-        direction: "Sortant",
-        comment: "Coût mint RESCOE",
-        isRescoe: true
-      };
-    }
-    if (isOutgoing) {
-      return {
-        type: "TRANSFER_OUT",
-        direction: "Sortant",
-        comment: "Transfert NFT",
-        isRescoe
-      };
-    }
-  }
-
-  // ✅ PRIORITÉ 6: ETH pur normal
-  if (!hasToken && amountEth > 0) {
-    if (isIncoming) {
-      return {
-        type: "TRANSFER_IN",
-        direction: "Entrant",
-        comment: "Transfert ETH entrant",
-        isRescoe: false
-      };
-    }
-    if (isOutgoing) {
-      return {
-        type: "TRANSFER_OUT",
-        direction: "Sortant",
-        comment: "Transfert ETH sortant",
-        isRescoe: false
-      };
-    }
-  }
-
-  // Fallback
-  return {
-    type: "GAS_ONLY",
-    direction: amountEth > 0 ? (isIncoming ? "Entrant" : "Sortant") : "Sortant",
-    comment: amountEth > 0 ? "ETH interne" : "Frais divers",
-    isRescoe: false
-  };
-};
-
 
 const UserFinanceDashboard: React.FC<Props> = ({
   address,
@@ -383,6 +211,8 @@ const UserFinanceDashboard: React.FC<Props> = ({
   const [sendLoading, setSendLoading] = useState(false);
 
   // Hook pour prix historiques
+  const [notes,setNotes]=useState<Record<string,{category:TransactionCategory;proof:string}>>({});
+  const [manual,setManual]=useState<Record<string,{rate:number;source:string}>>({});
   const { priceHistory } = useEthPriceHistory(transactions);
 
   const provider = useMemo(() => {
@@ -453,7 +283,7 @@ const UserFinanceDashboard: React.FC<Props> = ({
         const addresses = new Set<string>(
           raw
             .map((collection: any) =>
-              collection?.mintContractAddress?.toLowerCase()
+              (collection?.collectionAddress ?? collection?.mintContractAddress ?? collection?.[4])?.toLowerCase()
             )
             .filter(Boolean)
         );
@@ -512,10 +342,11 @@ const UserFinanceDashboard: React.FC<Props> = ({
   );
   const fetchAllTransactions = useCallback(
     async (userAddress: string) => {
-      const txCacheKey = `rescoe_txfeed_${userAddress.toLowerCase()}`;
+      const txCacheKey = `rescoe_txfeed_v2_${userAddress.toLowerCase()}`;
       const cachedTxs = txCacheRead<RawTx[]>(txCacheKey, TX_FEED_TTL);
       if (cachedTxs !== null) return cachedTxs;
 
+      const seenCursors=new Set<string>();
       let cursor: string | null = null;
       const all: RawTx[] = [];
       const lowerUserAddress = userAddress.toLowerCase();
@@ -524,6 +355,8 @@ const UserFinanceDashboard: React.FC<Props> = ({
         do {
           const url = new URL(TRANSACTIONS_ENDPOINT(userAddress));
           if (cursor) {
+            if(seenCursors.has(cursor)||seenCursors.size>=100)throw Error("Pagination interrompue");
+            seenCursors.add(cursor);
             url.searchParams.set("cursor", cursor);
           }
           // ✅ Paramètre correct pour Moralis
@@ -544,7 +377,7 @@ const UserFinanceDashboard: React.FC<Props> = ({
               value: i.value, token: i.token_address ? 'YES' : 'NO'
             })));
 */
-            if (Array.isArray(internals)) {
+            if (Array.isArray(internals) && !["0","0x0"].includes(String(tx.receipt_status))) {
               internals.forEach((internal: any, idx: number) => {
                 const internalValue = Number(internal.value ?? "0") / 1e18;
                 const internalFrom = (internal.from_address || internal.fromaddress || "").toLowerCase();
@@ -552,16 +385,15 @@ const UserFinanceDashboard: React.FC<Props> = ({
                 const hasTokenInternal = Boolean(internal.token_address || internal.tokenaddress);
 
                 // ✅ FIX 1: TOUS internals avec VALUE > 0 (ETH NFT sales) OU NFT TO/FROM user
-                if (internalValue > 0 ||
-                    (hasTokenInternal && (internalTo === lowerUserAddress || internalFrom === lowerUserAddress))) {
+                if (!internal.error && (internalValue > 0 || hasTokenInternal) && (internalTo === lowerUserAddress || internalFrom === lowerUserAddress)) {
 
                       transactions.push({
                         hash: `${tx.hash}_internal_${idx}`,
                         value: internal.value ?? "0",
-                        transaction_fee: internal.transaction_fee ?? "0",
+                        block_number:tx.block_number, token_id:internal.token_id,
                         block_timestamp: tx.block_timestamp,
-                        from_address: internal.from_address || internal.fromaddress || tx.from_address || '0xcontrat',
-                        to_address: internal.to_address || internal.toaddress || tx.to_address || lowerUserAddress,
+                        from_address: internal.from_address || internal.fromaddress || '',
+                        to_address: internal.to_address || internal.toaddress || '',
                         token_address: internal.token_address || internal.tokenaddress || "",
                       });
 
@@ -584,7 +416,7 @@ const UserFinanceDashboard: React.FC<Props> = ({
           const { result } = await (await fetch('/api/basescan?address=' + userAddress)).json();
           const basescanTxs = result
             .filter((tx: any) =>
-              !tx.isError &&
+              String(tx.isError) === "0" &&
               Number(tx.value) >= 1e15 &&  // > 0.001 ETH
               tx.to.toLowerCase() === lowerUserAddress
             )
@@ -592,7 +424,7 @@ const UserFinanceDashboard: React.FC<Props> = ({
               if (all.some(existing => existing.hash === tx.hash)) return null;
               return {
                 hash: tx.hash,
-                value: tx.value,
+                value: tx.value, block_number:tx.blockNumber,
                 transaction_fee: tx.gasPrice ? (Number(tx.gasUsed) * Number(tx.gasPrice)).toString() : "0",
                 block_timestamp: new Date(tx.timeStamp * 1000).toISOString(),
                 from_address: tx.from,
@@ -613,7 +445,7 @@ const UserFinanceDashboard: React.FC<Props> = ({
         }
 
         // ✅ Trie final récent → ancien
-        const sorted = all.sort((a, b) =>
+        const sorted = uniqueTransfers(all, lowerUserAddress).sort((a, b) =>
           new Date(b.block_timestamp).getTime() - new Date(a.block_timestamp).getTime()
         );
         txCacheWrite(txCacheKey, sorted);
@@ -682,39 +514,7 @@ const UserFinanceDashboard: React.FC<Props> = ({
     };
   }, [effectiveAddress, loadData]);
 
-  // 1. NOUVEAU HOOK pour récupérer le solde historique à une date donnée
-  const useHistoricalBalance = (address: string, provider: JsonRpcProvider | null) => {
-    const [balanceByDate, setBalanceByDate] = useState<Record<string, number>>({});
-
-    useEffect(() => {
-      if (!address || !provider) return;
-
-      const fetchHistoricalBalance = async () => {
-        try {
-          // Récupérer le block le plus proche d'une date donnée
-          // On utilise BaseScan pour ça
-          const response = await fetch(
-            `/api/proxy?url=https://api.basescan.org/api?module=account&action=balance&address=${address}&tag=latest`
-          );
-          const data = await response.json();
-          const currentBalance = Number(data.result) / 1e18;
-
-          setBalanceByDate((prev) => ({
-            ...prev,
-            current: currentBalance,
-          }));
-        } catch (error) {
-          console.error("[useHistoricalBalance] Error:", error);
-        }
-      };
-
-      fetchHistoricalBalance();
-    }, [address, provider]);
-
-    return balanceByDate;
-  };
-
-  // 2. normalizedLedger — reconstruction arrière correcte depuis le solde actuel
+  // Estimation rétrospective, les traces et les frais L1 peuvent manquer.
   const normalizedLedger = useMemo<LedgerEntry[]>(() => {
     if (!effectiveAddress || !transactions.length) return [];
 
@@ -729,51 +529,26 @@ const UserFinanceDashboard: React.FC<Props> = ({
 
     // Partir du solde actuel et remonter
     let runningBalance = currentBalance;
-    const eurAvailable = priceState.status === "available";
-
-    const ledger = sorted.map((tx) => {
-      const amountETH = Number(tx.value ?? "0") / 1e18;
-      // Les frais de gas ne s'appliquent qu'aux transactions sortantes
-      const gasFeeETH = Number(tx.transaction_fee ?? "0") / 1e18;
-
-      const classification = classifyTransaction(tx, lowerAddress, rescoeContracts);
-
-      // Prix à la date de la transaction
-      const dateKey = new Date(tx.block_timestamp).toISOString().slice(0, 10);
-      const priceForDate = priceHistory[dateKey] || priceState.eurPrice || 0;
-      const eur = eurAvailable && priceForDate > 0 ? amountETH * priceForDate : null;
-
-      // On enregistre le solde APRÈS cette transaction (avant de l'annuler)
-      // C'est le solde réel du wallet au moment où la tx s'est confirmée
-      const balanceAfterTx = runningBalance;
-
-      // Annuler cette transaction pour retrouver le solde d'avant
-      if (classification.direction === "Entrant") {
-        // On avait reçu de l'ETH → le solde avant était plus bas
-        runningBalance -= amountETH;
-      } else {
-        // On avait envoyé de l'ETH (+ gas) → le solde avant était plus haut
-        runningBalance += amountETH + gasFeeETH;
-      }
-
-      const date = new Date(tx.block_timestamp);
-
+    const ledger = sorted.map((tx):LedgerEntry => {
+      const flow=movement(tx, lowerAddress);
+      const note=notes[tx.hash];
+      const amountETH=Number(formatUnits(flow.amount,18));
+      const dateKey=dayUTC(tx.block_timestamp);
+      const rate=manual[dateKey]?.rate ?? priceHistory[dateKey];
+      const source=manual[dateKey]?.source ?? "CoinGecko ETH/EUR journalier";
+      const balanceAfterTx=runningBalance;
+      if(flow.direction==="Entrant")runningBalance-=amountETH;
+      if(flow.direction==="Sortant")runningBalance+=amountETH;
+      runningBalance+=Number(formatUnits(flow.fee??0n,18));
+      const date=new Date(tx.block_timestamp);
       return {
-        hash: tx.hash,
-        timestamp: date,
-        displayDate: formatDateFR(date),
-        type: classification.type,
-        direction: classification.direction,
-        amountETH,
-        amountEUR: eur,
-        balanceEth: Math.max(0, balanceAfterTx),
-        balanceEur: eurAvailable && priceForDate > 0
-          ? Math.max(0, balanceAfterTx * priceForDate)
-          : null,
-        isRescoe: classification.isRescoe,
-        contract: tx.token_address ?? undefined,
-        comment: classification.comment,
-        tokenAddress: tx.token_address,
+        ...flow, raw:tx, rate, source, hash:tx.hash, timestamp:date, displayDate:formatDateFR(date),
+        comment:note ? note.category+" · saisie · "+note.proof : flow.comment,
+        type: note?.category ?? (flow.amount===0n && flow.fee!==null ? "GAS_ONLY" : flow.direction==="Neutre" ? "SELF" : flow.direction==="Entrant" ? "TRANSFER_IN" : "TRANSFER_OUT"),
+        amountETH, amountEUR:rate ? amountETH*rate : null,
+        balanceEth:balanceAfterTx,balanceEur:rate ? balanceAfterTx*rate : null,
+        isRescoe:[tx.from_address,tx.to_address,tx.token_address].some(a=>!!a && rescoeContracts.has(a.toLowerCase())),
+        contract:tx.token_address,tokenAddress:tx.token_address,
       };
     });
 
@@ -784,7 +559,7 @@ const UserFinanceDashboard: React.FC<Props> = ({
     effectiveAddress,
     rescoeContracts,
     priceState,
-    priceHistory,
+    priceHistory, manual, notes,
     currentBalance,
   ]);
 
@@ -796,20 +571,15 @@ const UserFinanceDashboard: React.FC<Props> = ({
     const start = new Date();
 
     if (filters.period === "month") {
-      start.setMonth(now.getMonth());
-      start.setDate(1);
-      start.setHours(0, 0, 0, 0);
+      start.setTime(Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),1));
     } else if (filters.period === "year") {
-      start.setFullYear(now.getFullYear());
-      start.setMonth(0);
-      start.setDate(1);
-      start.setHours(0, 0, 0, 0);
+      start.setTime(Date.UTC(now.getUTCFullYear(),0,1));
     } else {
       start.setTime(0);
     }
 
     // On filtre mais on conserve les balances calculées en arrière depuis le solde actuel
-    // Chaque entry.balanceEth = solde réel après cette transaction
+
     return normalizedLedger.filter((entry) => {
       if (filters.rescoeOnly && !entry.isRescoe) return false;
       if (filters.salesOnly && entry.type !== "SALE_NFT") return false;
@@ -825,16 +595,10 @@ const UserFinanceDashboard: React.FC<Props> = ({
 
   // 4. REMPLACER le useMemo summary pour utiliser filteredLedger
   const summary = useMemo(() => {
-    const entrant = filteredLedger
-      .filter((entry) => entry.direction === "Entrant")
-      .reduce((acc, entry) => acc + entry.amountETH, 0);
-
-    const sortant = filteredLedger
-      .filter((entry) => entry.direction === "Sortant")
-      .reduce((acc, entry) => acc + entry.amountETH, 0);
-
-    const netEth = entrant - sortant;
-
+    const sums=totals(filteredLedger);
+    const entrant=Number(formatUnits(sums.incoming,18));
+    const sortant=Number(formatUnits(sums.outgoing,18));
+    const netEth=Number(formatUnits(sums.difference,18));
     const entrantEur = filteredLedger
       .filter(
         (entry) => entry.direction === "Entrant" && entry.amountEUR !== null
@@ -848,7 +612,7 @@ const UserFinanceDashboard: React.FC<Props> = ({
       .reduce((acc, entry) => acc + (entry.amountEUR ?? 0), 0);
 
     const netEur =
-      priceState.status === "available" ? entrantEur - sortantEur : null;
+      filteredLedger.length && filteredLedger.every(e=>e.amountEUR!==null) ? entrantEur - sortantEur : null;
 
       const salesCount = filteredLedger.filter(entry =>
         entry.type === "SALE_NFT" || entry.type === "SALE_NFT_ETH"
@@ -888,26 +652,7 @@ const UserFinanceDashboard: React.FC<Props> = ({
   );
 
   const handleExportCSV = () => {
-    const header =
-      "Date;Type;Hash;Montant ETH;Montant EUR;Sens;Contrat;Commentaire\n";
-    const rows = filteredLedger
-      .map((entry) => {
-        const eurCell =
-          entry.amountEUR != null ? formatNumberFR(entry.amountEUR, 2) : "—";
-        return [
-          entry.displayDate,
-          entry.type,
-          entry.hash,
-          formatNumberFR(entry.amountETH, 6),
-          eurCell,
-          entry.direction,
-          entry.contract ?? entry.tokenAddress ?? "—",
-          entry.comment,
-        ].join(";");
-      })
-      .join("\n");
-
-    const blob = new Blob(["\uFEFF" + header + rows], {
+    const blob = new Blob(["\uFEFF" + activityCsv(filteredLedger)], {
       type: "text/csv;charset=utf-8;",
     });
     const link = document.createElement("a");
@@ -915,6 +660,7 @@ const UserFinanceDashboard: React.FC<Props> = ({
     link.download = "rescoe_financial_export.csv";
     link.click();
     link.remove();
+    URL.revokeObjectURL(link.href);
   };
 
   // Envoi ETH via MetaMask / wallet connecté
@@ -976,8 +722,18 @@ const UserFinanceDashboard: React.FC<Props> = ({
       mx="auto"
       maxW="1200px"
     >
+      <Text mb={3}>Base · Flux du portefeuille sélectionné, hors autres comptes et opérations externes. Couverture Moralis et BaseScan partielle. Les transferts ne prouvent pas une vente. Soldes reconstitués approximatifs, frais L1 non inclus. Rapprochez les reçus avec votre comptable.</Text>
+      <Text mb={3}>Estimations CoinGecko ETH/EUR par jour UTC (60 jours distincts maximum). Un cours absent reste inconnu. Les totaux EUR exigent tous les cours de la période.</Text>
+      <Button mb={4} onClick={()=>{
+        const date=window.prompt("Date UTC du cours (AAAA-MM-JJ)");
+        if(!date || !transactions.some(tx=>dayUTC(tx.block_timestamp)===date))return;
+        const rate=Number(window.prompt("Cours ETH/EUR justifié")?.replace(",","."));
+        if(!Number.isFinite(rate)||rate<=0)return;
+        const source=window.prompt("Source et méthode (dans cet export uniquement)")?.trim();
+        if(source)setManual(old=>({...old,[date]:{rate,source:"Saisie · "+source}}));
+      }}>Saisir un cours justifié</Button>
       <Flex justify="space-between" align="center" mb={6}>
-        <Heading size="lg">Tableau de Bord Financier</Heading>
+        <Heading size="lg">Historique d’activité</Heading>
         <Button
           size="sm"
           colorScheme="yellow"
@@ -1061,7 +817,7 @@ const UserFinanceDashboard: React.FC<Props> = ({
             <Text fontSize="2xl" fontWeight="bold">
               {formatNumberFR(summary.totalEntrant, 4)} Ξ
             </Text>
-            {showEUR && summary.totalEntrant > 0 && (
+            {showEUR && summary.netEur != null && summary.totalEntrant > 0 && (
               <Text fontSize="xs" color="gray.400">
                 ≈ €
                 {formatNumberFR(
@@ -1085,7 +841,7 @@ const UserFinanceDashboard: React.FC<Props> = ({
             <Text fontSize="2xl" fontWeight="bold">
               {formatNumberFR(summary.totalSortant, 4)} Ξ
             </Text>
-            {showEUR && summary.totalSortant > 0 && (
+            {showEUR && summary.netEur != null && summary.totalSortant > 0 && (
               <Text fontSize="xs" color="gray.400">
                 ≈ €
                 {formatNumberFR(
@@ -1104,7 +860,7 @@ const UserFinanceDashboard: React.FC<Props> = ({
             bg="rgba(238,212,132,0.08)"
           >
             <Text fontSize="xs" color="gray.400">
-              Résultat net
+              Flux hors frais
             </Text>
             <Text fontSize="2xl" fontWeight="bold">
               {formatNumberFR(summary.netEth, 4)} Ξ
@@ -1125,7 +881,7 @@ const UserFinanceDashboard: React.FC<Props> = ({
             bg="rgba(1,28,57,0.5)"
           >
             <Text fontSize="xs" color="gray.400">
-              Ventes NFT
+              Ventes identifiées manuellement
             </Text>
             <Text fontSize="2xl" fontWeight="bold">
               {summary.salesCount}
@@ -1395,6 +1151,23 @@ const UserFinanceDashboard: React.FC<Props> = ({
                       <Text fontSize="xs" color="gray.300">
                         {entry.comment}
                       </Text>
+                      <Select size="sm" aria-label={"Qualifier "+entry.hash} value={notes[entry.hash]?.category ?? ""}
+                        onChange={event=>{
+                          const category=event.target.value as TransactionCategory;
+                          if(!category){setNotes(old=>{const copy={...old};delete copy[entry.hash];return copy});return}
+                          const proof=window.prompt("Référence du justificatif (export courant uniquement)")?.trim();
+                          if(proof)setNotes(old=>({...old,[entry.hash]:{category,proof}}));
+                        }}>
+                        <option value="">À rapprocher</option>
+                        {entry.direction==="Entrant" && <option value="SALE_NFT">Vente d’œuvre</option>}
+                        <option value="ROYALTY">Droits / royalties</option>
+                        <option value="PURCHASE">Achat</option>
+                        <option value="PERSONAL">Transfert personnel</option>
+                        <option value="REFUND">Remboursement</option>
+                        <option value="COMMISSION">Commission</option>
+                        <option value="NETWORK_FEE">Frais réseau</option>
+                        <option value="CONVERSION">Conversion de crypto</option>
+                      </Select>
                     </Td>
                   </Tr>
                 ))
@@ -1657,11 +1430,7 @@ const UserFinanceDashboard: React.FC<Props> = ({
                   Solde actuel
                 </Text>
                 <Text fontSize="xl" fontWeight="bold">
-                  €
-                  {formatNumberFR(
-                    currentBalance * (priceState.eurPrice || 0),
-                    2
-                  )}
+                  {priceState.eurPrice ? "€"+formatNumberFR(currentBalance * priceState.eurPrice,2) : "—"}
                 </Text>
               </Box>
             </Stack>
@@ -1672,4 +1441,6 @@ const UserFinanceDashboard: React.FC<Props> = ({
   );
 };
 
-export default UserFinanceDashboard;
+export default function Activity(props:Props){
+  return <UserFinanceDashboard key={(props.address ?? props.walletAddress ?? "").toLowerCase()} {...props}/>;
+}

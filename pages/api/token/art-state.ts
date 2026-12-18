@@ -1,3 +1,4 @@
+import { isSeason } from '@/lib/season';
 /**
  * /api/token/art-state — État on-chain mutable d'une œuvre d'art
  *
@@ -45,28 +46,26 @@ export default async function handler(
   if (!contract || !ethers.isAddress(contract)) {
     return res.status(400).json({ error: "contract invalide" });
   }
-  if (!tokenId || isNaN(Number(tokenId))) {
+  if (!/^\d{1,78}$/.test(tokenId) || BigInt(tokenId) >= (1n << 256n)) {
     return res.status(400).json({ error: "tokenId invalide" });
   }
 
-  const rpcUrl = process.env.NEXT_PUBLIC_URL_SERVER_MORALIS!;
-  if (!rpcUrl) return res.status(500).json({ error: "Missing env vars" });
 
   try {
     const provider = getServerProvider();
-    const artContract = new ethers.Contract(contract, ABI, provider);
+    const artContract = new ethers.Contract(contract, isSeason() ? ["function getTokenFullDetails(uint256) view returns(address owner,uint256 currentPrice,bool forSale,uint256 mintDate,uint256 saleDate,uint256 lastPrice,uint256 txCount,uint256 collectionId)"] : ABI, provider);
 
     // 1 seul appel Moralis
-    const fullDetails = await artContract.getTokenFullDetails(Number(tokenId));
+    const fullDetails = await artContract.getTokenFullDetails(BigInt(tokenId));
 
     const owner: string = fullDetails.owner;
     const mintDate: bigint = fullDetails.mintDate;
     const currentPrice: bigint = fullDetails.currentPrice;
     const forsale: boolean = fullDetails.forSale;
-    const priceHistory: bigint[] = fullDetails.priceHistory ?? [];
+    const priceHistory: bigint[] = isSeason() && fullDetails.txCount > 0n ? [fullDetails.lastPrice] : fullDetails.priceHistory ?? [];
     const transactions: { seller: string; buyer: string; timestamp: bigint; price: bigint }[] =
       fullDetails.transactions ?? [];
-    const collectionId: bigint = fullDetails[6] ?? BigInt(0);
+    const collectionId: bigint = fullDetails[isSeason()?7:6] ?? BigInt(0);
 
     const data: ArtTokenState = {
       owner,

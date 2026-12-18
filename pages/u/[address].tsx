@@ -1,3 +1,5 @@
+import {PublicProfile as Member} from "@/components/containers/dashboard/Community"
+import {isSeason} from "@/lib/season"
 import { Default } from 'components/layouts/Default';
 import PublicProfile from 'components/containers/dashboard/[address]';
 
@@ -9,4 +11,4 @@ const UserProfilePage = () => {
   );
 };
 
-export default UserProfilePage;
+export default isSeason()?Member:UserProfilePage;
